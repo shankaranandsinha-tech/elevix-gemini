@@ -39,18 +39,20 @@
     $('#test').disabled = true;
     // a counter, so a slow model doesn't look frozen
     const t0 = Date.now();
-    let streaming = false;
-    const waiting = () => { if (!streaming) say(`Asking Gemini (${s.model}): “turn on dark mode”… ${Math.round((Date.now() - t0) / 1000)} s`, 'wait'); };
+    let streaming = false, asking = s.model;
+    const waiting = () => { if (!streaming) say(`Asking Gemini (${asking}): “turn on dark mode”… ${Math.round((Date.now() - t0) / 1000)} s`, 'wait'); };
     waiting();
     const tick = setInterval(waiting, 1000);
     try {
       const r = await ElevixAI.ask({
         apiKey: s.key, model: s.model, base: s.base, text: 'turn on dark mode', state: {},
-        onText: (raw) => { streaming = true; say('Streaming…\n' + raw, 'wait'); }
+        onText: (raw) => { streaming = true; say('Streaming…\n' + raw, 'wait'); },
+        onBackup: (m) => { asking = `${s.model} was busy, trying backup ${m}`; waiting(); }
       });
       clearInterval(tick);
       if (!r.ok) say('Gemini answered, but the answer failed the schema check:\n' + r.errors.join('\n') + '\n\n' + r.raw, 'err');
       else say(`It works! (${(r.totalMs / 1000).toFixed(1)} s, first words after ${(r.ttftMs / 1000).toFixed(1)} s, model ${r.modelVersion || s.model})\n` +
+        (r.backup ? `(${s.model} was busy, so the backup model ${r.backup} answered. That’s fine: Elevix does this by itself.)\n` : '') +
         `Gemini said: “${r.data.reply}”\nSettings it chose: theme=${r.data.theme}, volume=${r.data.volume}, equalizer=${r.data.eqPreset}, open=${r.data.open}`, 'ok');
     } catch (e) {
       say(e.message || String(e), 'err');

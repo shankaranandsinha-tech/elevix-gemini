@@ -33,15 +33,17 @@
     busy = true; go.disabled = true; go.textContent = '…';
     // a seconds counter while nothing has arrived yet, so a slow model doesn't look frozen
     const t0 = Date.now();
-    let streaming = false;
-    show('Thinking…', 'wait');
-    const tick = setInterval(() => { if (!streaming) show(`Thinking… ${Math.round((Date.now() - t0) / 1000)} s`, 'wait'); }, 1000);
+    let streaming = false, status = 'Thinking…';
+    show(status, 'wait');
+    const tick = setInterval(() => { if (!streaming) show(`${status} ${Math.round((Date.now() - t0) / 1000)} s`, 'wait'); }, 1000);
     try {
       const r = await ElevixAI.ask({
         apiKey: ai.key, model: ai.model, base: ai.base, text,
         state: ElevixPopup.state(),
         // streaming: the reply appears as Gemini writes it
         onText: (raw, reply) => { if (reply) { streaming = true; show(reply, 'live'); } },
+        // the chosen model is overloaded or out of free requests: a backup model is asked instead
+        onBackup: (m) => { status = `That model is busy, trying ${m}…`; show(status, 'wait'); },
         // the first answer failed the schema check: it's sent back once with the error
         onRetry: () => show('The answer didn’t match the format, asking Gemini to fix it…', 'wait')
       });
@@ -51,7 +53,7 @@
       }
       const done = ElevixPopup.apply(r.data);
       show(r.data.reply, '');
-      note.textContent = (done.length ? 'Done: ' + done.join(' · ') : 'Nothing changed.') + ` (${(r.totalMs / 1000).toFixed(1)} s${r.retried ? ', fixed on retry' : ''})`;
+      note.textContent = (done.length ? 'Done: ' + done.join(' · ') : 'Nothing changed.') + ` (${(r.totalMs / 1000).toFixed(1)} s${r.retried ? ', fixed on retry' : ''}${r.backup ? ', answered by backup model ' + r.backup : ''})`;
       input.value = '';
     } catch (err) {
       show(err && err.message ? err.message : 'Couldn’t reach Gemini. Check your internet connection.', 'err');

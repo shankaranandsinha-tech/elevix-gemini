@@ -16,6 +16,12 @@
   // (gemini-3.6-flash) at about 22 s, with the same success rate, so the fast one is the default.
   const FAST_MODEL = 'gemini-3.5-flash-lite';
   const DEFAULT_MODEL = FAST_MODEL;
+  // Tried in order when the chosen model is overloaded or out of free requests (see callWithBackup).
+  const BACKUP_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+  const wait = (ms, signal) => new Promise((ok) => {
+    const t = setTimeout(ok, ms);
+    if (signal) signal.addEventListener('abort', () => { clearTimeout(t); ok(); }, { once: true });
+  });
   const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
   const THEMES = ['keep', 'off', 'dark', 'xdark', 'warm'];
@@ -121,7 +127,8 @@
     if (status === 403) return 'Gemini refused this API key (403). Check it in Elevix’s settings.';
     if (status === 404) return 'Gemini doesn’t know this model name. Check it in Elevix’s settings.';
     if (status === 429) return 'Gemini’s free limit was reached for now. Wait a minute and try again.';
-    if (status >= 500) return 'Gemini is having trouble right now. Try again in a moment.';
+    if (status >= 500) return `Google’s Gemini servers are busy right now (${status}${msg ? ': ' + String(msg).slice(0, 120) : ''}). ` +
+      'Elevix tried again and tried a backup model. Wait a minute and try again.';
     return `Gemini error ${status}: ${msg}`.slice(0, 300);
   }
 
@@ -151,9 +158,32 @@
     }
   }
 
+  // Google's free tier is sometimes overloaded (500/503) or a model's free limit runs out (429). Then the same
+  // request goes to a backup model, which has its own capacity and its own free limit. opts.fallback === false
+  // turns this off (the baseline script does, so each model is measured on its own).
+  async function callWithBackup(opts, contents, legacy) {
+    const first = (opts.model || DEFAULT_MODEL).replace(/^models\//, '');
+    const models = opts.fallback === false ? [first] : [first, ...BACKUP_MODELS.filter((m) => m !== first)];
+    let lastErr = null;
+    for (const [i, model] of models.entries()) {
+      try {
+        const r = await callOnce({ ...opts, model }, contents, legacy);
+        return { ...r, usedModel: model, backup: i > 0 ? model : null, backupReason: i > 0 && lastErr ? lastErr.status : null };
+      } catch (e) {
+        const busy = e.status === 429 || (e.status >= 500);
+        const unknownBackup = i > 0 && e.status === 404; // a backup this key can't use: skip it
+        if (!(busy || unknownBackup) || (opts.signal && opts.signal.aborted)) throw e;
+        if (!lastErr || !unknownBackup) lastErr = e;
+        if (opts.onBackup && i + 1 < models.length) opts.onBackup(models[i + 1], e.status);
+      }
+    }
+    throw lastErr;
+  }
+
   async function askOnce(opts) {
     const contents = firstTurn(opts.text, opts.state);
-    const a = await callOnce(opts, contents, !!opts.legacy);
+    const a = await callWithBackup(opts, contents, !!opts.legacy);
+    opts = { ...opts, model: a.usedModel, fallback: false }; // a retry goes to the model that answered
     const out = { ...a, firstOk: a.ok, firstErrors: a.errors, retried: false };
     if (a.ok || opts.retry === false) return out;
     if (opts.onRetry) opts.onRetry(a.errors);
@@ -162,7 +192,8 @@
     const b = await callOnce(opts, contents, a.legacy);
     const sum = (k) => ((a.usage && a.usage[k]) || 0) + ((b.usage && b.usage[k]) || 0);
     return {
-      ...b, firstOk: false, firstErrors: a.errors, retried: true,
+      ...b, usedModel: a.usedModel, backup: a.backup, backupReason: a.backupReason,
+      firstOk: false, firstErrors: a.errors, retried: true,
       ttftMs: a.ttftMs, totalMs: a.totalMs + b.totalMs,
       usage: { promptTokenCount: sum('promptTokenCount'), candidatesTokenCount: sum('candidatesTokenCount'), thoughtsTokenCount: sum('thoughtsTokenCount') }
     };
@@ -187,6 +218,8 @@
       try { msg = JSON.parse(body).error.message || body; } catch (e) { /* not JSON */ }
       // an older model or API version that doesn't know responseJsonSchema / thinkingLevel: ask the older way
       if (res.status === 400 && !legacy && tries === 0 && !/API key/i.test(msg)) { legacy = true; continue; }
+      // the server is overloaded for a moment: wait 1 s, then 2 s, and ask again before giving up on this model
+      if (res.status >= 500 && tries < 2 && !(opts.signal && opts.signal.aborted)) { await wait((tries + 1) * 1000, opts.signal); continue; }
       const err = new Error(friendlyError(res.status, msg));
       err.status = res.status; err.detail = msg; err.body = body;
       throw err;
