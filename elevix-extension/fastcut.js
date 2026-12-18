@@ -1,13 +1,13 @@
 /* Elevix – Fast Cut engine (content-script world).
    Keeps the video pieces the player already downloaded (sent by hook.js), and turns a chosen section into
    an MP4 (H.264 + AAC) with the browser's hardware video decoder/encoder (WebCodecs). A clip is ready
-   in seconds: nothing is re-played or screen-recorded. Exposes window.LumiCut for clip.js. */
+   in seconds: nothing is re-played or screen-recorded. Exposes window.ElevixCut for clip.js. */
 (() => {
   'use strict';
   // Also runs in one kind of frame: the hidden copy of a YouTube page that a download uses (see frameAgent).
-  const DLF = window.top !== window && /^lumidl:[\w-]{20,}$/.test(window.name || '') && location.origin === 'https://www.youtube.com' &&
+  const DLF = window.top !== window && /^elevixdl:[\w-]{20,}$/.test(window.name || '') && location.origin === 'https://www.youtube.com' &&
     !!location.ancestorOrigins && location.ancestorOrigins.length === 1 && location.ancestorOrigins[0] === 'https://www.youtube.com';
-  if ((window.top !== window && !DLF) || window.LumiCut) return;
+  if ((window.top !== window && !DLF) || window.ElevixCut) return;
 
   const LIMIT = 640 * 1024 * 1024;           // memory budget for kept video data
   const td = new TextDecoder();
@@ -624,7 +624,7 @@
     const ch = new MessageChannel();
     ch.port1.onmessage = (e) => { try { onTap(e.data); } catch (err) { /* ignore */ } };
     tapPort = ch.port1;
-    window.postMessage({ __lumisonic: 'tap-port' }, '*', [ch.port2]);
+    window.postMessage({ __elevix: 'tap-port' }, '*', [ch.port2]);
   }
   function pageCall(cmd, args, ms = 2500) {
     return new Promise((res) => {
@@ -635,7 +635,7 @@
       try { tapPort.postMessage({ cmd, id, args: args || {} }); } catch (e) { clearTimeout(to); calls.delete(id); res(null); }
     });
   }
-  addEventListener('message', (e) => { if (e.source === window && e.data && e.data.__lumisonic === 'tap-hello') handPort(); });
+  addEventListener('message', (e) => { if (e.source === window && e.data && e.data.__elevix === 'tap-hello') handPort(); });
   handPort();
 
   /* ------------------------------------------------------------ range maths */
@@ -3063,11 +3063,11 @@
     const nonce = window.name.slice(7);
     let port = null, job = null, started = false, gone = false, lastNote = '', lowPref = null;
     const send = (m) => { try { if (port) port.postMessage(m); } catch (e) { /* the page went away */ } };
-    const hello = () => { if (!port) try { window.parent.postMessage({ __lumiDLF: 'hello', nonce }, DLF_ORIGIN); } catch (e) { /* ignore */ } };
+    const hello = () => { if (!port) try { window.parent.postMessage({ __elevixDLF: 'hello', nonce }, DLF_ORIGIN); } catch (e) { /* ignore */ } };
     const hi = setInterval(hello, 500);
     hello();
     addEventListener('message', (e) => {
-      if (port || e.source !== window.parent || e.origin !== DLF_ORIGIN || !e.data || e.data.__lumiDLF !== 'port' || e.data.nonce !== nonce || !e.ports || !e.ports[0]) return;
+      if (port || e.source !== window.parent || e.origin !== DLF_ORIGIN || !e.data || e.data.__elevixDLF !== 'port' || e.data.nonce !== nonce || !e.ports || !e.ports[0]) return;
       e.stopImmediatePropagation();
       port = e.ports[0];
       clearInterval(hi);
@@ -3158,13 +3158,13 @@
     };
     const fail = (msg) => { if (dead) return; st = { ...st, phase: 'error', error: msg }; end(); emit(); };
     function onMsg(e) {
-      if (port || dead || !frame || e.source !== frame.contentWindow || e.origin !== DLF_ORIGIN || !e.data || e.data.__lumiDLF !== 'hello' || e.data.nonce !== nonce) return;
+      if (port || dead || !frame || e.source !== frame.contentWindow || e.origin !== DLF_ORIGIN || !e.data || e.data.__elevixDLF !== 'hello' || e.data.nonce !== nonce) return;
       e.stopImmediatePropagation();
       clearTimeout(boot);
       const ch = new MessageChannel();
       port = ch.port1;
       port.onmessage = (ev) => onFrame(ev.data || {});
-      frame.contentWindow.postMessage({ __lumiDLF: 'port', nonce }, DLF_ORIGIN, [ch.port2]);
+      frame.contentWindow.postMessage({ __elevixDLF: 'port', nonce }, DLF_ORIGIN, [ch.port2]);
       port.postMessage({ t: 'start', o: { quality: o.quality, live: !!o.live, from: o.from, stop: st.stop } });
     }
     function onFrame(m) {
@@ -3178,8 +3178,8 @@
     if (!id) { setTimeout(() => fail('Couldn’t tell which YouTube video this is.'), 0); }
     else {
       frame = document.createElement('iframe');
-      frame.name = 'lumidl:' + nonce;
-      frame.src = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '&lumidl=1';
+      frame.name = 'elevixdl:' + nonce;
+      frame.src = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id) + '&elevixdl=1';
       frame.allow = 'autoplay';
       frame.tabIndex = -1;
       frame.title = 'Elevix download';
@@ -3318,7 +3318,7 @@
 
   /* ---------------------------------------------------------------- public */
 
-  window.LumiCut = {
+  window.ElevixCut = {
     get supported() { return !!(window.VideoDecoder && window.VideoEncoder && window.AudioDecoder && window.AudioEncoder && window.OffscreenCanvas); },
     get tapped() { return store.tapped; },
     status, missing, prepare, sourceInfo, jobFromPlayer, jobFromFile, encode, isLive, liveInfo, goLive,

@@ -1,6 +1,6 @@
 # Elevix
 
-*Elevate the user experience.* A Manifest V3 Chrome extension: dark modes, a sound booster and equalizer, instant video clips, and video / live-stream downloads. (It was called Lumisonic before version 1.4; the folder keeps that name so an installed copy keeps working.)
+*Elevate the user experience.* A Manifest V3 Chrome extension: dark modes, a sound booster and equalizer, instant video clips, and video / live-stream downloads, and **Ask Elevix**: type what you want in plain words and Gemini Flash changes the settings.
 
 **Appearance** – Dark, Extra Dark (true black) and Warm (blue-light filter) on almost any site, with brightness / contrast / warmth / dimming sliders, a per-site on/off switch and automatic "skip sites that are already dark". Shortcut: `Alt+Shift+D` toggles the last used mode.
 
@@ -24,7 +24,7 @@
 
 1. Open `chrome://extensions`
 2. Turn on **Developer mode** (top right)
-3. Click **Load unpacked** and pick this `lumisonic` folder
+3. Click **Load unpacked** and pick this `elevix-extension` folder
 4. Pin the extension from the puzzle-piece menu
 
 Already-open tabs get the theme engine automatically; if a page says "Reload page", refresh it once.

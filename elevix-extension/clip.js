@@ -7,8 +7,8 @@
 (() => {
   'use strict';
   if (window.top !== window) return;
-  if (window.__lumisonicClip) return;
-  window.__lumisonicClip = true;
+  if (window.__elevixClip) return;
+  window.__elevixClip = true;
 
   const MAX_CLIP = 1800; // seconds (30 minutes)
   const MIN_CLIP = 0.5;
@@ -23,8 +23,8 @@
 
   // Sites like YouTube enforce Trusted Types; go through a policy when one is available.
   let tt = null;
-  try { tt = window.trustedTypes && window.trustedTypes.createPolicy('lumisonic-ui', { createHTML: (s) => s }); } catch (e) { tt = null; }
-  window.__lumiTT = tt; // the Download panel (dl.js) shares it
+  try { tt = window.trustedTypes && window.trustedTypes.createPolicy('elevix-ui', { createHTML: (s) => s }); } catch (e) { tt = null; }
+  window.__elevixTT = tt; // the Download panel (dl.js) shares it
   const setHTML = (node, s) => { node.innerHTML = tt ? tt.createHTML(s) : s; };
 
   /* ------------------------------------------------------------ helpers */
@@ -467,7 +467,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
     // timeline bounds: 0…duration for a video; oldest-clippable…newest moment for a live stream
     lo: 0, hi: 1, live: false, liveRec: false, pin: 0, dvr: null, wasLive: false, leftLive: false,
     previewing: false, wasPlaying: false, cancel: false, rec: null,
-    // live preview player (LumiCut.preview) and its settings
+    // live preview player (ElevixCut.preview) and its settings
     pv: null, pvLoop: true, pvLoading: false, pvPoster: 0, pvKey: '', mutedByPv: false, mainMuted: false,
     blob: null, url: null, name: '', downloaded: false, drag: null, seekT: 0, seekQ: false
   };
@@ -479,7 +479,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
     if (host && host.isConnected) return;
     if (!host) {
       host = document.createElement('div');
-      host.id = 'lumisonic-clip-host';
+      host.id = 'elevix-clip-host';
       host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483646;pointer-events:none;';
       root = host.attachShadow({ mode: 'open' });
       setHTML(root, `<style>${CSS}</style>${HTML}`);
@@ -509,7 +509,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 
   let hoverVideo = null, hideTimer = 0, lastMove = 0;
 
-  function ytButtonPresent() { return isYT && !!document.getElementById('lumi-yt-clip'); }
+  function ytButtonPresent() { return isYT && !!document.getElementById('appearance-yt-clip'); }
 
   function placeFab(v) {
     const r = v.getBoundingClientRect();
@@ -546,17 +546,17 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
   /* --------------------------------------------------- YouTube player button */
 
   function injectYTStyle() {
-    if (document.getElementById('lumi-yt-style')) return;
+    if (document.getElementById('appearance-yt-style')) return;
     const s = document.createElement('style');
-    s.id = 'lumi-yt-style';
+    s.id = 'appearance-yt-style';
     s.textContent = `
-.lumi-yt-clip{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;width:auto!important;padding:0 12px!important;position:relative;cursor:pointer;color:#fff;opacity:.95}
-.lumi-yt-clip:hover{opacity:1}
-.lumi-yt-clip svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lumi-yt-clip .lc-l{font:600 13px/1 Roboto,Arial,sans-serif;letter-spacing:.2px;color:#fff}
-.lumi-yt-clip::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,#22d3ee,#8b5cf6,#ec4899);opacity:.9}
-.ytp-small-mode .lumi-yt-clip .lc-l{display:none}
-.ytp-small-mode .lumi-yt-clip{padding:0 8px!important}`;
+.appearance-yt-clip{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;width:auto!important;padding:0 12px!important;position:relative;cursor:pointer;color:#fff;opacity:.95}
+.appearance-yt-clip:hover{opacity:1}
+.appearance-yt-clip svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.appearance-yt-clip .lc-l{font:600 13px/1 Roboto,Arial,sans-serif;letter-spacing:.2px;color:#fff}
+.appearance-yt-clip::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,#22d3ee,#8b5cf6,#ec4899);opacity:.9}
+.ytp-small-mode .appearance-yt-clip .lc-l{display:none}
+.ytp-small-mode .appearance-yt-clip{padding:0 8px!important}`;
     (document.head || document.documentElement).appendChild(s);
   }
 
@@ -576,7 +576,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 
   function ensureYTButton() {
     if (!isYT || retireIfCutOff()) return;
-    const existing = document.getElementById('lumi-yt-clip');
+    const existing = document.getElementById('appearance-yt-clip');
     if (!prefs.enabled) { if (existing) existing.remove(); return; }
     const bar = document.querySelector('.ytp-right-controls-left') || document.querySelector('.ytp-right-controls');
     if (!bar) return;
@@ -584,8 +584,8 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
     if (existing) existing.remove();
     injectYTStyle();
     const b = document.createElement('button');
-    b.id = 'lumi-yt-clip';
-    b.className = 'ytp-button lumi-yt-clip';
+    b.id = 'appearance-yt-clip';
+    b.className = 'ytp-button appearance-yt-clip';
     b.title = 'Clip this video (Elevix)';
     b.setAttribute('aria-label', 'Clip this video');
     setHTML(b, I.cut + '<span class="lc-l">Clip</span>');
@@ -610,8 +610,8 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
   function openEditor(v) {
     if (!v) return;
     // a download is walking the player through the video right now: show that instead of fighting over it
-    const cut = window.LumiCut;
-    if (cut && cut.dl && cut.dl.busy) { if (window.__lumiDL) window.__lumiDL.show(); return; }
+    const cut = window.ElevixCut;
+    if (cut && cut.dl && cut.dl.busy) { if (window.__elevixDL) window.__elevixDL.show(); return; }
     ensureHost();
     hideFab();
     revoke();
@@ -868,7 +868,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 
   /* ------- fast-cut readiness */
 
-  const LC = () => window.LumiCut;
+  const LC = () => window.ElevixCut;
   const fastPath = (st) => !!st && (st.ok || st.reason === 'empty' || st.reason === 'file');
 
   // Re-reads what the player has downloaded; true when something changed.
@@ -1088,7 +1088,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
   const curT = () => (S.pv && isFinite(S.pv.time) && (S.live || S.v.paused) ? S.pv.time : S.v.currentTime);
 
   // A plain video file (no MSE): a second, hidden <video> of the same file, drawn onto the preview canvas.
-  // Same controls as LumiCut.preview: show(t) one frame, play(s, e) the part once.
+  // Same controls as ElevixCut.preview: show(t) one frame, play(s, e) the part once.
   function filePreview(src, canvas) {
     const g = canvas.getContext('2d', { alpha: false });
     const fv = document.createElement('video');

@@ -6,12 +6,19 @@ This assignment adds **Ask Elevix**: you type what you want in plain words, for 
 
 **Demo video:** https://youtu.be/eC0BVMHAt_s
 
+## What's in this repository
+
+| Folder | What it is |
+|---|---|
+| [`elevix-extension/`](elevix-extension) | The Chrome extension itself, with Ask Elevix (load this folder in Chrome) |
+| [`elevix-eval/`](elevix-eval) | The baseline task set, the script that runs it on two models, and the results |
+
 ## What was built
 
 | Assignment step | How | Where |
 |---|---|---|
-| Connect to Gemini Flash | Gemini REST API (`streamGenerateContent`), key and model set on the extension's Settings page | `lumisonic/ask-core.js`, `lumisonic/options.html` |
-| Streaming | The reply is read from the server-sent event stream and shown word by word while it arrives | `ask-core.js`, `lumisonic/ask.js` |
+| Connect to Gemini Flash | Gemini REST API (`streamGenerateContent`), key and model set on the extension's Settings page | `elevix-extension/ask-core.js`, `elevix-extension/options.html` |
+| Streaming | The reply is read from the server-sent event stream and shown word by word while it arrives | `ask-core.js`, `elevix-extension/ask.js` |
 | JSON that follows a schema | Gemini is asked for JSON matching a schema: `reply`, `theme`, `volume` (0–200 or null), `eqPreset`, `open` | `SCHEMA` in `ask-core.js` |
 | Validate every reply, retry once with the error | Every answer is checked against the schema. If it fails, the answer and the error message are sent back once, asking for a corrected answer. Nothing is changed unless the answer passes | `validate()` and `ask()` in `ask-core.js` |
 | Baseline task set on two models | 28 requests with the expected settings, run on two models | `elevix-eval/tasks.json`, `elevix-eval/run-baseline.js` |
@@ -39,7 +46,7 @@ Full per-task results: [`elevix-eval/results/baseline-2026-12-18-12-09.md`](elev
 
 ## Run it yourself
 
-1. Load the `lumisonic` folder in Chrome: `chrome://extensions` → Developer mode → **Load unpacked**.
+1. Load the `elevix-extension` folder in Chrome: `chrome://extensions` → Developer mode → **Load unpacked**.
 2. Open Elevix's **Settings**, paste a free Gemini API key from [aistudio.google.com](https://aistudio.google.com), and click **Save & test**.
 3. Baseline: in `elevix-eval`, run `node run-baseline.js` (Node.js 18 or newer) and paste the key when asked. Choose models with `$env:MODELS = "model-a,model-b"`.
 

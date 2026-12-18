@@ -8,8 +8,8 @@ editor or download panel.
 
 | Assignment step | Where |
 |---|---|
-| Connected to Gemini Flash | `lumisonic/ask-core.js` (calls `streamGenerateContent`), key and model in `lumisonic/options.html` |
-| Streaming: the reply appears while it arrives | `ask-core.js` reads the server-sent events; `lumisonic/ask.js` shows the `reply` text as it grows |
+| Connected to Gemini Flash | `elevix-extension/ask-core.js` (calls `streamGenerateContent`), key and model in `elevix-extension/options.html` |
+| Streaming: the reply appears while it arrives | `ask-core.js` reads the server-sent events; `elevix-extension/ask.js` shows the `reply` text as it grows |
 | JSON that follows a schema | `SCHEMA` in `ask-core.js`, sent to Gemini as `responseJsonSchema` |
 | Every reply validated, one retry with the error | `validate()` in `ask-core.js`; a failed answer goes back once with the error message; nothing is applied unless it passes |
 | Baseline task set on two models | `tasks.json` (28 tasks) and `run-baseline.js`; results in `results/` |

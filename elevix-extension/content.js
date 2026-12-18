@@ -2,12 +2,12 @@
 (() => {
   'use strict';
   if (window.top !== window) return;
-  if (window.__lumisonicTheme) return;
-  window.__lumisonicTheme = true;
+  if (window.__elevixTheme) return;
+  window.__elevixTheme = true;
 
-  const STYLE_ID = 'lumisonic-theme-style';
-  const WARM_ID = 'lumisonic-warm-overlay';
-  const BG_ATTR = 'data-lumi-bg';
+  const STYLE_ID = 'elevix-theme-style';
+  const WARM_ID = 'elevix-warm-overlay';
+  const BG_ATTR = 'data-elevix-bg';
 
   const DEFAULTS = {
     mode: 'off', // off | dark | xdark | warm
@@ -65,7 +65,7 @@ html{filter:${page} !important;${needsWhiteRoot() ? 'background-color:#fff !impo
 img,video,canvas,embed,object,
 iframe[src*="youtube.com"],iframe[src*="youtube-nocookie.com"],iframe[src*="vimeo.com"],
 iframe[src*="twitch.tv"],iframe[src*="dailymotion.com"],iframe[src*="google.com/maps"],
-#lumisonic-clip-host,.html5-video-player,.video-js,.jwplayer,.plyr,
+#elevix-clip-host,.html5-video-player,.video-js,.jwplayer,.plyr,
 [${BG_ATTR}]{filter:${media} !important;}
 [${BG_ATTR}] img,[${BG_ATTR}] video,[${BG_ATTR}] canvas,[${BG_ATTR}] embed,[${BG_ATTR}] object,
 .html5-video-player video,.html5-video-player canvas,.html5-video-player img,
@@ -271,8 +271,8 @@ iframe[src*="twitch.tv"],iframe[src*="dailymotion.com"],iframe[src*="google.com/
   /* ----------------------------------------------------------------- Wiring */
 
   try {
-    chrome.storage.local.get('lumi').then((r) => {
-      cfg = mergeCfg(r.lumi);
+    chrome.storage.local.get('appearance').then((r) => {
+      cfg = mergeCfg(r.appearance);
       render();
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => { render(); scheduleDetect(0); }, { once: true });
@@ -284,14 +284,14 @@ iframe[src*="twitch.tv"],iframe[src*="dailymotion.com"],iframe[src*="google.com/
     });
 
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'local' || !changes.lumi) return;
-      cfg = mergeCfg(changes.lumi.newValue);
+      if (area !== 'local' || !changes.appearance) return;
+      cfg = mergeCfg(changes.appearance.newValue);
       render();
       scheduleDetect(60);
     });
 
     chrome.runtime.onMessage.addListener((msg, _sender, send) => {
-      if (msg && msg.type === 'lumi:status') {
+      if (msg && msg.type === 'elevix:theme-status') {
         send({ state, mode: cfg.mode, host, disabled: cfg.disabledSites.includes(host), pageDark });
       }
       return false;

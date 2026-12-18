@@ -9,11 +9,11 @@
   'use strict';
   // The one frame it runs in: the hidden copy of a YouTube page that Elevix opens itself to download
   // in the background (its window name carries a one-time code; the page around it is YouTube too).
-  const DLF = window.top !== window && /^lumidl:[\w-]{20,}$/.test(window.name || '') && location.origin === 'https://www.youtube.com' &&
+  const DLF = window.top !== window && /^elevixdl:[\w-]{20,}$/.test(window.name || '') && location.origin === 'https://www.youtube.com' &&
     !!location.ancestorOrigins && location.ancestorOrigins.length === 1 && location.ancestorOrigins[0] === 'https://www.youtube.com';
   if (window.top !== window && !DLF) return;
-  if (window.__lumiHook) return;
-  Object.defineProperty(window, '__lumiHook', { value: true });
+  if (window.__elevixHook) return;
+  Object.defineProperty(window, '__elevixHook', { value: true });
 
   if (DLF) {
     // Never heard: its video always plays muted. The player still sees the mute setting it chose, so it
@@ -100,7 +100,7 @@
   };
 
   addEventListener('message', (e) => {
-    if (port || e.source !== window || !e.data || e.data.__lumisonic !== 'tap-port' || !e.ports || !e.ports[0]) return;
+    if (port || e.source !== window || !e.data || e.data.__elevix !== 'tap-port' || !e.ports || !e.ports[0]) return;
     port = e.ports[0];
     port.onmessage = (ev) => {
       const m = ev.data;
@@ -114,14 +114,14 @@
   });
   // 'early' tells the clipper whether it saw the page from the start (manifest) or was added later.
   post({ t: 'boot', early: document.readyState === 'loading' });
-  window.postMessage({ __lumisonic: 'tap-hello' }, '*');
+  window.postMessage({ __elevix: 'tap-hello' }, '*');
 
   /* The MSE tap itself. Self-contained (it is also stringified into worker code), so it may only use
      its arguments: G = the global scope, send(msg, transferBuffer), href() = page address. */
   function tap(G, send, href) {
     const MS = G.MediaSource, SB = G.SourceBuffer;
-    if (!MS || !SB || Object.prototype.hasOwnProperty.call(SB.prototype, '__lumiTap')) return false;
-    Object.defineProperty(SB.prototype, '__lumiTap', { value: true });
+    if (!MS || !SB || Object.prototype.hasOwnProperty.call(SB.prototype, '__elevixTap')) return false;
+    Object.defineProperty(SB.prototype, '__elevixTap', { value: true });
     const MP = MS.prototype, P = SB.prototype;
     const oAdd = MP.addSourceBuffer, oAppend = P.appendBuffer, oAbort = P.abort, oChange = P.changeType;
     const msIds = new WeakMap(), sbMeta = new WeakMap();
@@ -192,7 +192,7 @@
     q.push([m, b]);
   };
   self.addEventListener('message', function grab(e) {
-    if (!e.data || e.data.__lumisonic !== 'wport' || !e.ports || !e.ports[0]) return;
+    if (!e.data || e.data.__elevix !== 'wport' || !e.ports || !e.ports[0]) return;
     e.stopImmediatePropagation();
     self.removeEventListener('message', grab);
     port = e.ports[0];
@@ -238,7 +238,7 @@
   function trusted(u) {
     if (!window.trustedTypes) return u;
     if (ttPolicy === undefined) {
-      try { ttPolicy = window.trustedTypes.createPolicy('lumisonic-worker', { createScriptURL: (s) => s }); } catch (e) { ttPolicy = null; }
+      try { ttPolicy = window.trustedTypes.createPolicy('elevix-worker', { createScriptURL: (s) => s }); } catch (e) { ttPolicy = null; }
     }
     return ttPolicy ? ttPolicy.createScriptURL(u) : u;
   }
@@ -273,7 +273,7 @@
     const k = ++wk;
     const ch = new MessageChannel();
     ch.port1.onmessage = (e) => relay(e.data, k);
-    w.postMessage({ __lumisonic: 'wport' }, [ch.port2]);
+    w.postMessage({ __elevix: 'wport' }, [ch.port2]);
     post({ t: 'worker', k, url: s.slice(0, 120) });
     return w;
   }

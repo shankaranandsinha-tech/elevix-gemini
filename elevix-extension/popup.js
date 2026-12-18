@@ -9,17 +9,17 @@
 
   /* ------------------------------------------------------------------ state */
 
-  const DEF_LUMI = {
+  const DEF_APPEARANCE = {
     mode: 'off',
     skipDark: true,
     disabledSites: [],
     params: { dark: { b: 100, c: 82 }, xdark: { b: 92, c: 100 }, warm: { w: 55, dim: 0 } }
   };
-  const PARAM_DEFAULTS = clone(DEF_LUMI.params);
+  const PARAM_DEFAULTS = clone(DEF_APPEARANCE.params);
   const MODES = ['off', 'dark', 'xdark', 'warm'];
 
   let tab = null, host = '', supported = false;
-  let lumi = clone(DEF_LUMI);
+  let appearance = clone(DEF_APPEARANCE);
   let audio = { ...clone(LS.DEFAULT_AUDIO), active: false };
   let customPresets = [];
   let advOpen = false;
@@ -33,10 +33,10 @@
     host = u.hostname || u.protocol;
   } catch (e) { supported = false; }
 
-  const store = await chrome.storage.local.get(['lumi', 'audioPrefs', 'customPresets', 'advOpen', 'clipPrefs', 'dlPrefs']);
-  if (store.lumi) {
-    lumi = { ...clone(DEF_LUMI), ...store.lumi };
-    for (const m of Object.keys(PARAM_DEFAULTS)) lumi.params[m] = { ...PARAM_DEFAULTS[m], ...((store.lumi.params || {})[m] || {}) };
+  const store = await chrome.storage.local.get(['appearance', 'audioPrefs', 'customPresets', 'advOpen', 'clipPrefs', 'dlPrefs']);
+  if (store.appearance) {
+    appearance = { ...clone(DEF_APPEARANCE), ...store.appearance };
+    for (const m of Object.keys(PARAM_DEFAULTS)) appearance.params[m] = { ...PARAM_DEFAULTS[m], ...((store.appearance.params || {})[m] || {}) };
   }
   if (store.audioPrefs) audio = { ...audio, ...store.audioPrefs, bands: (store.audioPrefs.bands || audio.bands).slice() };
   customPresets = Array.isArray(store.customPresets) ? store.customPresets : [];
@@ -74,7 +74,7 @@
   const seg = $('#modeSeg');
   const tune = $('#tune');
 
-  function saveLumi() { return chrome.storage.local.set({ lumi }); }
+  function saveAppearance() { return chrome.storage.local.set({ appearance }); }
 
   function modeLabel(m) { return { off: 'Off', dark: 'Dark', xdark: 'Extra Dark', warm: 'Warm' }[m]; }
 
@@ -87,7 +87,7 @@
   async function refreshStatus(again = true) {
     if (!supported) return setPill('', 'Unavailable');
     try {
-      const st = await ask({ type: 'lumi:status' });
+      const st = await ask({ type: 'elevix:theme-status' });
       if (!st) throw new Error('no response');
       if (st.disabled) return setPill('', 'Paused here');
       if (st.state === 'skipped') return setPill('warn', 'Already dark');
@@ -101,19 +101,19 @@
 
   function renderTheme() {
     $('#siteLabel').textContent = supported ? host : 'This page can’t be themed';
-    const idx = MODES.indexOf(lumi.mode);
+    const idx = MODES.indexOf(appearance.mode);
     seg.style.setProperty('--i', idx);
-    seg.querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === lumi.mode)));
-    $('#siteToggle').checked = !lumi.disabledSites.includes(host);
-    $('#skipDark').checked = lumi.skipDark;
-    $('#tuneWrap').classList.toggle('open', lumi.mode !== 'off');
+    seg.querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === appearance.mode)));
+    $('#siteToggle').checked = !appearance.disabledSites.includes(host);
+    $('#skipDark').checked = appearance.skipDark;
+    $('#tuneWrap').classList.toggle('open', appearance.mode !== 'off');
     $('#themeCard').classList.toggle('disabled', !supported);
     renderTune();
   }
 
   let tuneMode = null;
   function renderTune() {
-    const m = lumi.mode;
+    const m = appearance.mode;
     if (m === 'off') return; // keep last content while it collapses
     const defs = m === 'warm'
       ? [
@@ -139,12 +139,12 @@
           out.textContent = d.fmt(+inp.value);
           inp.style.setProperty('--r', (inp.value - d.min) / (d.max - d.min));
         };
-        inp.value = lumi.params[m][d.key];
+        inp.value = appearance.params[m][d.key];
         paint();
         inp.addEventListener('input', () => {
-          lumi.params[m][d.key] = +inp.value;
+          appearance.params[m][d.key] = +inp.value;
           paint();
-          saveLumi();
+          saveAppearance();
           refreshStatusSoon();
         });
         tune.appendChild(row);
@@ -153,9 +153,9 @@
       foot.className = 'tune-foot';
       foot.innerHTML = `<span>${m === 'warm' ? 'Blue-light filter for evening reading' : m === 'xdark' ? 'True-black, OLED friendly' : 'Soft charcoal, easy on the eyes'}</span><button type="button">Reset</button>`;
       foot.querySelector('button').addEventListener('click', () => {
-        lumi.params[m] = clone(PARAM_DEFAULTS[m]);
+        appearance.params[m] = clone(PARAM_DEFAULTS[m]);
         tuneMode = null;
-        saveLumi();
+        saveAppearance();
         renderTune();
         refreshStatusSoon();
       });
@@ -169,27 +169,27 @@
   seg.addEventListener('click', (e) => {
     const b = e.target.closest('.seg-btn');
     if (!b) return;
-    lumi.mode = b.dataset.mode;
-    if (lumi.mode !== 'off') {
-      lumi.lastMode = lumi.mode;
-      lumi.disabledSites = lumi.disabledSites.filter((h) => h !== host); // picking a mode re-enables this site
+    appearance.mode = b.dataset.mode;
+    if (appearance.mode !== 'off') {
+      appearance.lastMode = appearance.mode;
+      appearance.disabledSites = appearance.disabledSites.filter((h) => h !== host); // picking a mode re-enables this site
     }
-    saveLumi();
+    saveAppearance();
     renderTheme();
     refreshStatusSoon();
   });
 
   $('#siteToggle').addEventListener('change', (e) => {
-    const set = new Set(lumi.disabledSites);
+    const set = new Set(appearance.disabledSites);
     if (e.target.checked) set.delete(host); else set.add(host);
-    lumi.disabledSites = [...set];
-    saveLumi();
+    appearance.disabledSites = [...set];
+    saveAppearance();
     refreshStatusSoon();
   });
 
   $('#skipDark').addEventListener('change', (e) => {
-    lumi.skipDark = e.target.checked;
-    saveLumi();
+    appearance.skipDark = e.target.checked;
+    saveAppearance();
     refreshStatusSoon();
   });
 
@@ -727,14 +727,14 @@
 
   /* ---- for Ask Elevix (ask.js): read the settings, and apply an answer that passed the schema check ---- */
   window.ElevixPopup = {
-    state: () => ({ theme: lumi.mode, volume: audio.boost, eqPreset: activePresetName() || 'custom' }),
+    state: () => ({ theme: appearance.mode, volume: audio.boost, eqPreset: activePresetName() || 'custom' }),
     // returns the list of what changed, in words
     apply(d) {
       const done = [];
       if (d.theme !== 'keep' && MODES.includes(d.theme) && supported) {
-        lumi.mode = d.theme;
-        if (lumi.mode !== 'off') { lumi.lastMode = lumi.mode; lumi.disabledSites = lumi.disabledSites.filter((h) => h !== host); }
-        saveLumi(); renderTheme(); refreshStatusSoon();
+        appearance.mode = d.theme;
+        if (appearance.mode !== 'off') { appearance.lastMode = appearance.mode; appearance.disabledSites = appearance.disabledSites.filter((h) => h !== host); }
+        saveAppearance(); renderTheme(); refreshStatusSoon();
         done.push('theme: ' + modeLabel(d.theme));
       }
       if (d.volume != null && supported) {

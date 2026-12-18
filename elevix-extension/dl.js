@@ -2,21 +2,21 @@
    A Download button next to the Clip button. Pick a quality and Elevix saves the whole video as an MP4;
    on a live stream it records from the stream's start (or from now) and keeps going until the stream ends,
    a set time, or you stop it. The panel can be hidden into a small pill while it works.
-   The saving itself is done by fastcut.js (LumiCut.dl), from the video the player downloads. */
+   The saving itself is done by fastcut.js (ElevixCut.dl), from the video the player downloads. */
 (() => {
   'use strict';
-  if (window.top !== window || window.__lumisonicDL) return;
-  window.__lumisonicDL = true;
+  if (window.top !== window || window.__elevixDL) return;
+  window.__elevixDL = true;
 
   const isYT = /(^|\.)youtube\.com$/.test(location.hostname);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pad = (n) => String(n).padStart(2, '0');
-  const LC = () => (window.LumiCut && window.LumiCut.dl ? window.LumiCut : null);
+  const LC = () => (window.ElevixCut && window.ElevixCut.dl ? window.ElevixCut : null);
   let prefs = { enabled: true }, clipOn = true;
 
   // Sites like YouTube enforce Trusted Types; share Clip Studio's policy when there is one.
-  let tt = window.__lumiTT || null;
-  if (!tt) { try { tt = window.trustedTypes && window.trustedTypes.createPolicy('lumisonic-dl', { createHTML: (s) => s }); } catch (e) { tt = null; } }
+  let tt = window.__elevixTT || null;
+  if (!tt) { try { tt = window.trustedTypes && window.trustedTypes.createPolicy('elevix-dl', { createHTML: (s) => s }); } catch (e) { tt = null; } }
   const setHTML = (node, s) => { node.innerHTML = tt ? tt.createHTML(s) : s; };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -253,7 +253,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
     if (host && host.isConnected) return;
     if (!host) {
       host = document.createElement('div');
-      host.id = 'lumisonic-dl-host';
+      host.id = 'elevix-dl-host';
       host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483646;pointer-events:none;';
       root = host.attachShadow({ mode: 'open' });
       setHTML(root, `<style>${CSS}</style>${HTML}`);
@@ -281,7 +281,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
   /* ------------------------------------------------- the Download button */
 
   let hoverVideo = null, hideTimer = 0, lastMove = 0;
-  const ytButtonPresent = () => isYT && !!document.getElementById('lumi-yt-dl');
+  const ytButtonPresent = () => isYT && !!document.getElementById('appearance-yt-dl');
 
   function placeFab(v) {
     const r = v.getBoundingClientRect(), w = el.fab.offsetWidth || 128;
@@ -314,19 +314,19 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 
   // On YouTube: a button in the player's own control bar, next to Clip.
   function injectYTStyle() {
-    if (document.getElementById('lumi-yt-dl-style')) return;
+    if (document.getElementById('appearance-yt-dl-style')) return;
     const s = document.createElement('style');
-    s.id = 'lumi-yt-dl-style';
+    s.id = 'appearance-yt-dl-style';
     s.textContent = `
-.lumi-yt-dl{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;width:auto!important;padding:0 12px!important;position:relative;cursor:pointer;color:#fff;opacity:.95}
-.lumi-yt-dl:hover{opacity:1}
-.lumi-yt-dl svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lumi-yt-dl .ld-l{font:600 13px/1 Roboto,Arial,sans-serif;letter-spacing:.2px;color:#fff}
-.lumi-yt-dl::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,#34d399,#22d3ee,#6366f1);opacity:.9}
-.lumi-yt-dl.busy::before{content:"";position:absolute;top:9px;right:7px;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
-.lumi-yt-dl.busy.rec::before{background:#ef4444;box-shadow:0 0 8px #ef4444}
-.ytp-small-mode .lumi-yt-dl .ld-l{display:none}
-.ytp-small-mode .lumi-yt-dl{padding:0 8px!important}`;
+.appearance-yt-dl{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;width:auto!important;padding:0 12px!important;position:relative;cursor:pointer;color:#fff;opacity:.95}
+.appearance-yt-dl:hover{opacity:1}
+.appearance-yt-dl svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.appearance-yt-dl .ld-l{font:600 13px/1 Roboto,Arial,sans-serif;letter-spacing:.2px;color:#fff}
+.appearance-yt-dl::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:2px;border-radius:2px;background:linear-gradient(90deg,#34d399,#22d3ee,#6366f1);opacity:.9}
+.appearance-yt-dl.busy::before{content:"";position:absolute;top:9px;right:7px;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+.appearance-yt-dl.busy.rec::before{background:#ef4444;box-shadow:0 0 8px #ef4444}
+.ytp-small-mode .appearance-yt-dl .ld-l{display:none}
+.ytp-small-mode .appearance-yt-dl{padding:0 8px!important}`;
     (document.head || document.documentElement).appendChild(s);
   }
   // After Elevix is updated or reloaded, the copy running in an already-open page is cut off from the
@@ -345,18 +345,18 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
   }
   function ensureYTButton() {
     if (!isYT || retireIfCutOff()) return;
-    const existing = document.getElementById('lumi-yt-dl');
+    const existing = document.getElementById('appearance-yt-dl');
     if (!prefs.enabled) { if (existing) existing.remove(); return; }
     const bar = document.querySelector('.ytp-right-controls-left') || document.querySelector('.ytp-right-controls');
     if (!bar) return;
     if (existing && existing !== myYTBtn && existing.classList.contains('busy')) return; // a cut-off copy's download
-    const clip = document.getElementById('lumi-yt-clip');
+    const clip = document.getElementById('appearance-yt-clip');
     if (existing && existing === myYTBtn && existing.parentElement === bar && (!clip || clip.nextElementSibling === existing || clip.parentElement !== bar)) return;
     if (existing) existing.remove();
     injectYTStyle();
     const b = document.createElement('button');
-    b.id = 'lumi-yt-dl';
-    b.className = 'ytp-button lumi-yt-dl';
+    b.id = 'appearance-yt-dl';
+    b.className = 'ytp-button appearance-yt-dl';
     b.title = 'Download this video (Elevix)';
     b.setAttribute('aria-label', 'Download this video');
     setHTML(b, I.dl + '<span class="ld-l">Download</span>');
@@ -371,7 +371,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
     markYT();
   }
   function markYT() {
-    const b = isYT && document.getElementById('lumi-yt-dl');
+    const b = isYT && document.getElementById('appearance-yt-dl');
     if (!b) return;
     const ph = D.st && D.job ? D.st.phase : '';
     b.classList.toggle('busy', !!D.job);
@@ -776,7 +776,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
   addEventListener('beforeunload', (e) => { if (D.job) { e.preventDefault(); e.returnValue = ''; } });
 
   // The clip editor asks for this while a download is using the player.
-  window.__lumiDL = { show() { if (D.view) showPanel(); } };
+  window.__elevixDL = { show() { if (D.view) showPanel(); } };
 
   function syncPrefs() {
     if (!prefs.enabled) hideFab();

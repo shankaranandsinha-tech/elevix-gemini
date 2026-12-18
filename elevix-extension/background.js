@@ -157,11 +157,11 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
 
 chrome.commands.onCommand.addListener(async (command) => {
   if (command !== 'toggle-theme') return;
-  const { lumi = {} } = await chrome.storage.local.get('lumi');
-  if (lumi.mode && lumi.mode !== 'off') {
-    await chrome.storage.local.set({ lumi: { ...lumi, lastMode: lumi.mode, mode: 'off' } });
+  const { appearance = {} } = await chrome.storage.local.get('appearance');
+  if (appearance.mode && appearance.mode !== 'off') {
+    await chrome.storage.local.set({ appearance: { ...appearance, lastMode: appearance.mode, mode: 'off' } });
   } else {
-    await chrome.storage.local.set({ lumi: { ...lumi, mode: lumi.lastMode || 'dark' } });
+    await chrome.storage.local.set({ appearance: { ...appearance, mode: appearance.lastMode || 'dark' } });
   }
 });
 

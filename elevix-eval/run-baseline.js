@@ -1,5 +1,5 @@
 /* Ask Elevix – baseline run on two (or more) models.
-   Sends every task in tasks.json to each model (the same code the extension uses: ../lumisonic/ask-core.js),
+   Sends every task in tasks.json to each model (the same code the extension uses: ../elevix-extension/ask-core.js),
    checks each answer against the schema (retrying once with the error message, like the extension), grades
    it against the expected settings, and writes:
      results\baseline-<date>.md   the summary table (success, valid-JSON rate, latency, cost) + per-task table
@@ -19,7 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
-const AI = require('../lumisonic/ask-core.js');
+const AI = require('../elevix-extension/ask-core.js');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DELAY = +(process.env.DELAY_MS || 13000); // the free tier allows only a few requests per minute
