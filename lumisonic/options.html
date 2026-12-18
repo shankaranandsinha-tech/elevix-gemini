@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Elevix – Ask Elevix settings</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #090912; color: #eef0fa; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; display: flex; justify-content: center; }
+  main { width: 560px; padding: 40px 24px; }
+  h1 { font-size: 22px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  h1 img { width: 32px; height: 32px; }
+  p.sub { color: #8d92ab; margin: 0 0 24px; }
+  .card { padding: 18px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  small { display: block; color: #8d92ab; margin-top: 6px; }
+  .row { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 11px; border: 1px solid rgba(167,139,250,.5); background: rgba(0,0,0,.35); color: #fff; font: inherit; outline: none; }
+  input:focus { border-color: #22d3ee; }
+  button { padding: 10px 16px; border-radius: 11px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.07); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button.main { background: linear-gradient(135deg, #22d3ee, #8b5cf6 60%, #ec4899); border-color: transparent; }
+  button:disabled { opacity: .5; }
+  .gap { height: 14px; }
+  #msg { margin-top: 12px; padding: 10px 12px; border-radius: 11px; white-space: pre-wrap; display: none; }
+  #msg.ok { display: block; background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.35); }
+  #msg.err { display: block; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.35); color: #fecaca; }
+  #msg.wait { display: block; background: rgba(255,255,255,.05); color: #8d92ab; }
+  ol { padding-left: 20px; margin: 0; color: #c9cce0; }
+  a { color: #22d3ee; }
+</style>
+</head>
+<body>
+<main>
+  <h1><img src="icons/icon128.png" alt="">Ask Elevix settings</h1>
+  <p class="sub">Ask Elevix uses Google’s Gemini Flash model to turn plain words into settings.</p>
+
+  <div class="card">
+    <label for="key">Gemini API key</label>
+    <div class="row">
+      <input type="password" id="key" placeholder="AIza…" autocomplete="off" spellcheck="false">
+      <button type="button" id="show">Show</button>
+    </div>
+    <small>Kept only in this Chrome profile (Elevix’s own storage) and sent only to Google’s Gemini API.</small>
+    <div class="gap"></div>
+    <label for="model">Model</label>
+    <input type="text" id="model" spellcheck="false">
+    <small>Leave as <b>gemini-flash-latest</b> (always Google’s newest Flash), or type an exact name from Google AI Studio.</small>
+    <div class="gap"></div>
+    <div class="row">
+      <button type="button" class="main" id="save">Save</button>
+      <button type="button" id="test">Save &amp; test</button>
+      <button type="button" id="clear">Remove key</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <label>No key yet?</label>
+    <ol>
+      <li>Go to <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a> and sign in with your Google account.</li>
+      <li>Click <b>Get API key</b>, then <b>Create API key</b>.</li>
+      <li>Copy it and paste it above. Never share it or put it in code you upload.</li>
+    </ol>
+  </div>
+</main>
+<script src="ask-core.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

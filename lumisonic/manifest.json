@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "Elevix",
+  "short_name": "Elevix",
+  "version": "1.5.0",
+  "description": "Elevate every page: Dark, Extra Dark & Warm mode, a 200% volume booster, a 10-band equalizer, instant video clips and video / live-stream downloads.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "tabCapture", "offscreen", "activeTab", "scripting", "notifications", "downloads"],
+  "host_permissions": ["<all_urls>"],
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Elevix",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["hook.js"],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js", "fastcut.js", "clip.js", "dl.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": ["https://www.youtube.com/watch*"],
+      "include_globs": ["*lumidl=*"],
+      "js": ["hook.js"],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://www.youtube.com/watch*"],
+      "include_globs": ["*lumidl=*"],
+      "js": ["fastcut.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "commands": {
+    "toggle-theme": {
+      "suggested_key": { "default": "Alt+Shift+D" },
+      "description": "Toggle the last used dark / warm mode"
+    }
+  }
+}

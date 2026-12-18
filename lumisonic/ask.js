@@ -1,0 +1,58 @@
+/* Elevix – the "Ask Elevix" box in the popup. The Gemini call itself is in ask-core.js. */
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const form = $('#askForm'), input = $('#askInput'), go = $('#askGo'), out = $('#askOut'), note = $('#askNote');
+  let busy = false;
+
+  const openSettings = () => chrome.runtime.openOptionsPage();
+  $('#askSettings').addEventListener('click', openSettings);
+
+  function show(text, cls) {
+    out.hidden = false;
+    out.className = 'ask-out' + (cls ? ' ' + cls : '');
+    out.textContent = text;
+  }
+
+  chrome.storage.local.get('ai').then(({ ai }) => {
+    if (!ai || !ai.key) {
+      note.innerHTML = 'First add your free Gemini API key in <a href="#" id="askSetup">Settings</a>.';
+      $('#askSetup').addEventListener('click', (e) => { e.preventDefault(); openSettings(); });
+    }
+  });
+
+  const ready = new Promise((r) => (window.ElevixPopup ? r() : window.addEventListener('elevix-popup-ready', r, { once: true })));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text || busy) return;
+    const { ai } = await chrome.storage.local.get('ai');
+    if (!ai || !ai.key) { show('Add your Gemini API key in Settings first.', 'err'); return; }
+    await ready;
+    busy = true; go.disabled = true; go.textContent = '…';
+    show('Thinking…', 'wait');
+    try {
+      const r = await ElevixAI.ask({
+        apiKey: ai.key, model: ai.model, base: ai.base, text,
+        state: ElevixPopup.state(),
+        // streaming: the reply appears as Gemini writes it
+        onText: (raw, reply) => { if (reply) show(reply, 'live'); },
+        // the first answer failed the schema check: it's sent back once with the error
+        onRetry: () => show('The answer didn’t match the format, asking Gemini to fix it…', 'wait')
+      });
+      if (!r.ok) {
+        show('Gemini’s answer didn’t pass the check, even after one retry, so nothing was changed: ' + r.errors.slice(0, 2).join('; '), 'err');
+        return;
+      }
+      const done = ElevixPopup.apply(r.data);
+      show(r.data.reply, '');
+      note.textContent = (done.length ? 'Done: ' + done.join(' · ') : 'Nothing changed.') + ` (${(r.totalMs / 1000).toFixed(1)} s${r.retried ? ', fixed on retry' : ''})`;
+      input.value = '';
+    } catch (err) {
+      show(err && err.message ? err.message : 'Couldn’t reach Gemini. Check your internet connection.', 'err');
+    } finally {
+      busy = false; go.disabled = false; go.textContent = 'Ask';
+    }
+  });
+})();
