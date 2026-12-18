@@ -85,7 +85,7 @@ async function runModel(model, tasks, set, apiKey, progress) {
     const state = { ...set.defaultState, ...(task.state || {}) };
     let r = null, error = '';
     for (let attempt = 0; attempt < 6; attempt++) {
-      try { r = await AI.ask({ apiKey, model, base: process.env.GEMINI_BASE, text: task.text, state }); error = ''; break; } catch (e) {
+      try { r = await AI.ask({ apiKey, model, base: process.env.GEMINI_BASE, text: task.text, state, timeoutMs: 300000 /* slow models may take minutes */ }); error = ''; break; } catch (e) {
         error = e.message;
         if (e.status === 429) {
           const li = limitInfo(e);

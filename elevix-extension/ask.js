@@ -31,13 +31,17 @@
     if (!ai || !ai.key) { show('Add your Gemini API key in Settings first.', 'err'); return; }
     await ready;
     busy = true; go.disabled = true; go.textContent = '…';
+    // a seconds counter while nothing has arrived yet, so a slow model doesn't look frozen
+    const t0 = Date.now();
+    let streaming = false;
     show('Thinking…', 'wait');
+    const tick = setInterval(() => { if (!streaming) show(`Thinking… ${Math.round((Date.now() - t0) / 1000)} s`, 'wait'); }, 1000);
     try {
       const r = await ElevixAI.ask({
         apiKey: ai.key, model: ai.model, base: ai.base, text,
         state: ElevixPopup.state(),
         // streaming: the reply appears as Gemini writes it
-        onText: (raw, reply) => { if (reply) show(reply, 'live'); },
+        onText: (raw, reply) => { if (reply) { streaming = true; show(reply, 'live'); } },
         // the first answer failed the schema check: it's sent back once with the error
         onRetry: () => show('The answer didn’t match the format, asking Gemini to fix it…', 'wait')
       });
@@ -52,6 +56,7 @@
     } catch (err) {
       show(err && err.message ? err.message : 'Couldn’t reach Gemini. Check your internet connection.', 'err');
     } finally {
+      clearInterval(tick);
       busy = false; go.disabled = false; go.textContent = 'Ask';
     }
   });

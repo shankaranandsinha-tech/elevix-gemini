@@ -12,7 +12,10 @@
 (function (root) {
   'use strict';
 
-  const DEFAULT_MODEL = 'gemini-flash-latest'; // Google's alias for its newest Flash model
+  // The baseline (elevix-eval) measured gemini-3.5-flash-lite at about 1 s per answer and gemini-flash-latest
+  // (gemini-3.6-flash) at about 22 s, with the same success rate, so the fast one is the default.
+  const FAST_MODEL = 'gemini-3.5-flash-lite';
+  const DEFAULT_MODEL = FAST_MODEL;
   const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
   const THEMES = ['keep', 'off', 'dark', 'xdark', 'warm'];
@@ -126,7 +129,29 @@
   // opts: { apiKey, model, text, state, onText(rawSoFar, replySoFar), onRetry(errors), retry (default true), fetch, base, signal }
   // Resolves to { ok, data, errors, raw, ttftMs, totalMs, usage, modelVersion, firstOk, retried, firstErrors }.
   // An answer that fails the schema check is sent back ONCE with the error message, asking for a fixed answer.
+  // A time limit (opts.timeoutMs, default 60 s) stops a request that hangs, with a clear message instead of
+  // waiting forever. Some Flash models can take a minute or more on the free tier.
   async function ask(opts) {
+    const limit = opts.timeoutMs || 60000;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), limit);
+    if (opts.signal) opts.signal.addEventListener('abort', () => ctl.abort(), { once: true });
+    try {
+      return await askOnce({ ...opts, signal: ctl.signal });
+    } catch (e) {
+      if (ctl.signal.aborted && !(opts.signal && opts.signal.aborted)) {
+        const err = new Error(`Gemini didn’t answer within ${Math.round(limit / 1000)} s. This model is slow right now: ` +
+          `in Elevix’s settings, set the model to ${FAST_MODEL} (it answers in about a second) and try again.`);
+        err.status = 'timeout';
+        throw err;
+      }
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function askOnce(opts) {
     const contents = firstTurn(opts.text, opts.state);
     const a = await callOnce(opts, contents, !!opts.legacy);
     const out = { ...a, firstOk: a.ok, firstErrors: a.errors, retried: false };
@@ -204,7 +229,7 @@
     return { ok: errors.length === 0, data, errors, raw, ttftMs, totalMs, usage, modelVersion, legacy, finish };
   }
 
-  const api = { ask, validate, partialReply, buildBody, firstTurn, describeState, SCHEMA, SYSTEM, THEMES, PRESETS, OPEN, DEFAULT_MODEL, API_BASE };
+  const api = { ask, validate, partialReply, buildBody, firstTurn, describeState, SCHEMA, SYSTEM, THEMES, PRESETS, OPEN, DEFAULT_MODEL, FAST_MODEL, API_BASE };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ElevixAI = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
