@@ -1,5 +1,8 @@
 /* Elevix – service worker: routes audio messages to the offscreen engine, badges, shortcuts. */
 
+// The Elevix Agent's daily theme schedules (sun.js finds sunset times, schedule.js keeps the schedules)
+importScripts("sun.js", "schedule.js");
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function hasOffscreen() {
@@ -165,9 +168,25 @@ chrome.commands.onCommand.addListener(async (command) => {
   }
 });
 
+/* ------------------------------------------- Elevix Agent: daily theme schedules */
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  const s = await ElevixSchedule.fire(alarm.name);
+  if (!s) return;
+  try {
+    await chrome.notifications.create("sched-" + Date.now(), {
+      type: "basic", iconUrl: "icons/icon128.png", title: "Elevix",
+      message: ElevixSchedule.MODE_NAMES[s.mode] + " mode is on now (" + ElevixSchedule.describe(s) + ").", priority: 0
+    });
+  } catch (e) { /* notifications off */ }
+});
+
+chrome.runtime.onStartup.addListener(() => { ElevixSchedule.rearmAll().catch(() => {}); });
+
 /* ------------------------------------------------- inject into open tabs */
 
 chrome.runtime.onInstalled.addListener(async () => {
+  ElevixSchedule.rearmAll().catch(() => {});
   const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
   for (const t of tabs) {
     try {

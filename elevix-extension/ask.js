@@ -7,6 +7,13 @@
 
   const openSettings = () => chrome.runtime.openOptionsPage();
   $('#askSettings').addEventListener('click', openSettings);
+  // Elevix Agent opens in Chrome's side panel, which stays open while the agent works step by step.
+  // (sidePanel.open must run straight from the click, so the window id is looked up in advance)
+  let winId = null;
+  chrome.windows.getCurrent().then((w) => { winId = w.id; });
+  $('#askAgent').addEventListener('click', () => {
+    chrome.sidePanel.open({ windowId: winId }).then(() => window.close(), (e) => { show('Could not open the side panel: ' + e.message, 'err'); });
+  });
 
   function show(text, cls) {
     out.hidden = false;

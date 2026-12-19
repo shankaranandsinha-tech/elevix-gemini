@@ -1,5 +1,7 @@
 # Elevix + Gemini Flash: streaming, schema-validated JSON, two-model baseline
 
+> **Session 3 assignment (agentic AI Chrome plugin):** see **[elevix-agent/](elevix-agent)**: Elevix Agent, with its tools, the agent loop, and the LLM logs.
+
 Elevix is a Chrome extension (themes, volume boost, equalizer, clips and downloads for web pages).
 This assignment adds **Ask Elevix**: you type what you want in plain words, for example
 *"it's late, make it easy on my eyes and a bit louder"*, and Gemini Flash turns it into Elevix settings.
@@ -12,6 +14,7 @@ This assignment adds **Ask Elevix**: you type what you want in plain words, for 
 |---|---|
 | [`elevix-extension/`](elevix-extension) | The Chrome extension itself, with Ask Elevix (load this folder in Chrome) |
 | [`elevix-eval/`](elevix-eval) | The baseline task set, the script that runs it on two models, and the results |
+| [`elevix-agent/`](elevix-agent) | Session 3: Elevix Agent's README and its LLM logs (the code is in `elevix-extension/`) |
 
 ## What was built
 
