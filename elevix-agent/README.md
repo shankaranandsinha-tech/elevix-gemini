@@ -6,7 +6,7 @@ and the agent works it out **step by step**. Gemini decides which tool to call, 
 back to Gemini, and Gemini decides again, until it can answer.
 The side panel shows **every step**: Gemini's thought, the tool it calls, and the tool's result, not just the final answer.
 
-**Demo video:** _(link added after recording)_
+**Demo video:** https://youtu.be/X91UQSUrV_M
 
 ## How the agent loop works
 
