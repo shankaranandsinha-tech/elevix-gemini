@@ -1,9 +1,4 @@
-/* Elevix Agent – the AGENT LOOP. Same plan as the lecture's code5.py:
 
-     LLM decides -> tool runs -> result goes back into the history -> LLM decides again ... -> final answer
-
-   Every LLM call sends the WHOLE history so far (the user's question, each LLM reply, each tool result),
-   so the LLM always sees everything that happened before. Needs agent-tools.js (the tools). */
 (function (root) {
   'use strict';
 
