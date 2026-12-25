@@ -3060,7 +3060,8 @@
 
   // Inside the hidden copy: waits for its player, runs the download there, and reports to the page.
   function frameAgent() {
-    const nonce = window.name.slice(7);
+    const nonce = window.name.slice('elevixdl:'.length); // the one-time code after the prefix
+    try { document.documentElement.setAttribute('data-elevix-dlf', '1'); } catch (e) { /* ignore */ } // lets the page tell Elevix runs here
     let port = null, job = null, started = false, gone = false, lastNote = '', lowPref = null;
     const send = (m) => { try { if (port) port.postMessage(m); } catch (e) { /* the page went away */ } };
     const hello = () => { if (!port) try { window.parent.postMessage({ __elevixDLF: 'hello', nonce }, DLF_ORIGIN); } catch (e) { /* ignore */ } };
@@ -3188,7 +3189,22 @@
       frame.style.cssText = ['position:fixed', 'left:0', 'top:0', 'width:640px', 'height:360px', 'opacity:0', 'pointer-events:none',
         'z-index:-2147483647', 'border:0', 'margin:0', 'padding:0', 'display:block', 'visibility:visible'].map((x) => x + '!important').join(';');
       addEventListener('message', onMsg, true);
-      boot = setTimeout(() => fail('The background player didn’t start. Reload Elevix on chrome://extensions, refresh this page and try again.'), 30000);
+      // When it doesn't answer, say what the hidden copy shows, so the reason can be found.
+      const why = () => {
+        try {
+          const w = frame.contentWindow, d = frame.contentDocument;
+          if (!d) return 'YouTube or another extension blocked the hidden page from loading.';
+          const u = new URL(w.location.href);
+          return `Hidden page: ${u.origin}${u.pathname}${u.searchParams.has('elevixdl') ? ' (marked)' : ' (mark lost)'}, ` +
+            `name ${/^elevixdl:/.test(w.name) ? 'ok' : 'changed'}, ${d.readyState}, player ${d.getElementById('movie_player') ? 'yes' : 'no'}, ` +
+            `Elevix inside ${w.document.documentElement.hasAttribute('data-elevix-dlf') ? 'yes' : 'no'}, title "${(d.title || '').slice(0, 40)}".`;
+        } catch (e) { return `The hidden page could not be read (${e.message}).`; }
+      };
+      boot = setTimeout(() => {
+        const detail = why();
+        try { console.warn('[Elevix] background player did not start:', detail); } catch (e) { /* ignore */ }
+        fail('The background player didn’t start. ' + detail);
+      }, 30000);
       (document.body || document.documentElement).appendChild(frame);
     }
     return {
