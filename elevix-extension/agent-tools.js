@@ -1,11 +1,4 @@
-/* Elevix Agent – the TOOLS. Each tool is a plain function, like calculate / get_weather / search_notes in
-   the lecture's code3.py. Each one has:
-     - name          what the LLM writes in "tool_name"
-     - description   what it does and when to use it (goes into the system prompt)
-     - parameters    the arguments, with type and meaning (a small JSON Schema, also in the system prompt)
-     - run(args)     the code. It ALWAYS returns a JSON string: the result, or {"error": "..."} with a message
-                     that tells the LLM what went wrong and what to do instead. A tool never crashes the agent.
-   Needs sun.js and schedule.js. */
+
 (function (root) {
   'use strict';
 
