@@ -1,0 +1,25 @@
+============================= test session starts =============================
+platform win32
+
+
+collecting ... collected 17 items
+
+test_clip_server.py::test_tool_names_and_required_fields PASSED          [  5%]
+test_clip_server.py::test_every_tool_that_changes_data_is_marked PASSED  [ 11%]
+test_clip_server.py::test_create_read_update_delete PASSED               [ 17%]
+test_clip_server.py::test_a_deleted_id_is_never_used_again PASSED        [ 23%]
+test_clip_server.py::test_read_only_caller_is_refused[save_clip-args0] PASSED [ 29%]
+test_clip_server.py::test_read_only_caller_is_refused[update_clip-args1] PASSED [ 35%]
+test_clip_server.py::test_read_only_caller_is_refused[delete_clip-args2] PASSED [ 41%]
+test_clip_server.py::test_the_token_decides_over_http PASSED             [ 47%]
+test_clip_server.py::test_unknown_clip_points_to_find_clips PASSED       [ 52%]
+test_clip_server.py::test_private_video_says_what_to_ask_for PASSED      [ 58%]
+test_clip_server.py::test_rate_limit_offers_another_way PASSED           [ 64%]
+test_clip_server.py::test_wrong_times_explain_the_fix PASSED             [ 70%]
+test_clip_server.py::test_other_websites_are_not_videos PASSED           [ 76%]
+test_clip_server.py::test_the_same_moment_is_saved_once PASSED           [ 82%]
+test_clip_server.py::test_a_damaged_file_is_never_overwritten PASSED     [ 88%]
+test_clip_server.py::test_dashboard_shows_the_saved_clips PASSED         [ 94%]
+test_clip_server.py::test_key_never_appears_in_an_error PASSED           [100%]
+
+============================= 17 passed in 5.68s ==============================

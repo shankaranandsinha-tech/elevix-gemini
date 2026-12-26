@@ -4,6 +4,9 @@
 
   const $ = (s) => document.querySelector(s);
   const EXAMPLES = [
+    'Watch 0:30 to 0:55 of this video, save it to my clip library with a good title and tags, and show me the library.',
+    'Show me my clip library.',
+    'Delete clip C-999 from my library.',
     'Is it dark in Mumbai right now? If it is, switch this page to Warm mode. If not, tell me how long until sunset.',
     'Check how bright this page is. If it is too bright, make it Dark, then make Dark mode come on every day at sunset in London.',
     'How many hours and minutes of daylight does Tokyo get today?',
@@ -34,6 +37,63 @@
       box.className = 'bad';
       box.textContent = 'No Gemini API key: add GEMINI_API_KEY=… to the .env file in the elevix-extension folder, then reload Elevix.';
     }
+  }
+
+  // Is the clip server running? Asked when the panel opens, and every few seconds while nothing runs.
+  async function showServer() {
+    if (running) return;
+    const box = $('#srv');
+    try {
+      const list = await ElevixMcp.listTools({ readOnly: $('#readonly').checked });
+      box.className = 'on';
+      box.textContent = `Clip server connected · ${list.length} tools${$('#readonly').checked ? ' · read-only' : ''} · `;
+      const a = el('a', '', 'open library');
+      a.href = `${ElevixMcp.SITE}/library`;
+      a.target = '_blank';
+      box.append(a);
+    } catch (e) {
+      box.className = '';
+      box.textContent = e instanceof ElevixMcp.ServerOff ? 'Clip server is off: double-click start-clip-server.bat in the elevix-clips folder' : e.message;
+    }
+  }
+
+  // The Approve / Decline card. Resolves to true only when the person clicks Approve.
+  const ASK = { save_clip: 'save a clip in your library', update_clip: 'change a clip in your library', delete_clip: 'DELETE a clip from your library' };
+  function approve(name, args) {
+    return new Promise((resolve) => {
+      const card = el('div', 'ask');
+      card.append(el('b', '', `The agent wants to ${ASK[name] || `run ${name}`}`));
+      const dl = el('dl');
+      for (const [k, v] of Object.entries(args)) dl.append(el('dt', '', k.replace(/_/g, ' ')), el('dd', '', Array.isArray(v) ? v.join(', ') : String(v)));
+      const row = el('div', 'row'), yes = el('button', 'yes', 'Approve'), no = el('button', 'no', 'Decline');
+      yes.type = no.type = 'button';
+      const answer = (ok) => {
+        running.signal.removeEventListener('abort', stopped);
+        row.remove();
+        card.classList.add('done');
+        card.append(el('div', 'res-title', ok ? '✅ You approved this' : '⛔ You declined this: nothing was changed'));
+        resolve(ok);
+      };
+      const stopped = () => answer(false);
+      yes.addEventListener('click', () => answer(true));
+      no.addEventListener('click', () => answer(false));
+      running.signal.addEventListener('abort', stopped, { once: true });
+      row.append(yes, no);
+      card.append(dl, row);
+      const w = current.querySelector('.wait');
+      if (w) w.textContent = 'Waiting for your answer…';
+      current.append(card);
+      card.scrollIntoView({ block: 'center' });
+    });
+  }
+
+  // The agent used show_clip_library: open the Prefab screen in a tab (or go to the tab that has it)
+  async function openLibrary(result) {
+    const m = result.match(/http:\/\/127\.0\.0\.1:8765\/library[^\s"\\]*/);
+    if (!m) return;
+    const [tab] = await chrome.tabs.query({ url: `http://127.0.0.1/library*` });
+    if (tab) await chrome.tabs.update(tab.id, { active: true, url: m[0] });
+    else await chrome.tabs.create({ url: m[0] });
   }
 
   function onStep(ev) {
@@ -70,12 +130,16 @@
     } else if (ev.type === 'tool-call') {
       current.append(el('div', 'call', `${ev.name}(${JSON.stringify(ev.args)})`));
       current.append(el('div', 'wait', 'Running the tool…'));
+    } else if (ev.type === 'approval') {
+      const w = current.querySelector('.wait');
+      if (w) w.textContent = 'Running the tool…';
     } else if (ev.type === 'tool-result') {
       const w = current.querySelector('.wait');
       if (w) w.remove();
       const isErr = /^\{"error"/.test(ev.result);
       current.append(el('div', 'res-title', isErr ? `Tool error (${ev.seconds} s): the agent will read it and try to fix it` : `Tool result (${ev.seconds} s)`));
       current.append(el('pre', isErr ? 'err' : '', pretty(ev.result)));
+      if (ev.name === 'show_clip_library' && !isErr) openLibrary(ev.result);
     } else if (ev.type === 'answer') {
       const a = el('div', 'answer');
       a.append(el('b', '', '✅ Final answer'), document.createTextNode(ev.text));
@@ -94,6 +158,7 @@
     $('#run').disabled = true;
     $('#stop').disabled = false;
     $('#save').disabled = true;
+    $('#readonly').disabled = true;
     $('#steps').textContent = '';
     current = null;
     const q = el('div', 'it');
@@ -102,7 +167,7 @@
     $('#summary').textContent = 'Running…';
     const t0 = Date.now();
     try {
-      lastLog = await ElevixAgent.runAgent(query, { onStep, signal: running.signal });
+      lastLog = await ElevixAgent.runAgent(query, { onStep, signal: running.signal, approve, readOnly: $('#readonly').checked });
       const used = lastLog.iterations.filter((s) => s.tool).map((s) => s.tool.name);
       $('#summary').textContent = `${lastLog.status === 'done' ? 'Done' : lastLog.status} in ${lastLog.iterations.length} LLM calls, ${Math.round((Date.now() - t0) / 1000)} s. Tools: ${used.join(' → ') || 'none'}`;
     } catch (e) {
@@ -114,6 +179,8 @@
       $('#run').disabled = false;
       $('#stop').disabled = true;
       $('#save').disabled = !lastLog;
+      $('#readonly').disabled = false;
+      showServer();
     }
   }
 
@@ -145,5 +212,8 @@
   $('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); run($('#q').value); } });
   $('#stop').addEventListener('click', () => running && running.abort());
   $('#save').addEventListener('click', saveLog);
+  $('#readonly').addEventListener('change', showServer);
   showConfig();
+  showServer();
+  setInterval(showServer, 5000);
 })();

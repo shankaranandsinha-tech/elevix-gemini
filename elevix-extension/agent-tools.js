@@ -45,6 +45,21 @@
     return { bgLightness: lightness(bgY), contrast: Math.round(contrast * 10) / 10, words };
   }
 
+  // Only for YouTube: the clean link of the open video (never the full address of other pages) and where it is now.
+  async function openVideo(tab) {
+    const u = new URL(tab.url);
+    if (!/(^|\.)youtube\.com$/.test(u.hostname)) return {};
+    const id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|live)\/([\w-]{11})/) || [])[1];
+    if (!id || !/^[\w-]{11}$/.test(id)) return {};
+    let now = null;
+    try {
+      [{ result: now }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => { const v = document.querySelector('video.html5-main-video'); return v ? Math.floor(v.currentTime) : null; } });
+    } catch (e) { /* still loading */ }
+    const two = (n) => String(n).padStart(2, '0');
+    const clock = (t) => (t >= 3600 ? Math.floor(t / 3600) + ':' + two(Math.floor(t / 60) % 60) : Math.floor(t / 60)) + ':' + two(t % 60);
+    return { youtube_video: 'https://www.youtube.com/watch?v=' + id, ...(now === null ? {} : { video_is_at: clock(now) }) };
+  }
+
   async function themeStatus(tabId) {
     try { return await chrome.tabs.sendMessage(tabId, { type: 'elevix:theme-status' }); } catch (e) { return null; }
   }
@@ -59,7 +74,7 @@
   const TOOLS = [
     {
       name: 'get_page_info',
-      description: 'Look at the web page open in the current tab: its title and site, how bright the page itself is (0 = black, 100 = white), text contrast, length and reading time, and which Elevix theme is on it right now.',
+      description: 'Look at the web page open in the current tab: its title and site, the link and current time of an open YouTube video, how bright the page itself is (0 = black, 100 = white), text contrast, length and reading time, and which Elevix theme is on it right now.',
       parameters: { type: 'object', properties: {}, required: [] },
       async run() {
         const tab = await activeTab();
@@ -73,6 +88,7 @@
         return ok({
           title: tab.title,
           site: new URL(tab.url).hostname || tab.url,
+          ...(await openVideo(tab)),
           page_brightness: m.bgLightness,
           page_looks: m.bgLightness >= 60 ? 'light (bright background)' : m.bgLightness <= 40 ? 'dark (dark background)' : 'medium',
           text_contrast: m.contrast + ':1' + (m.contrast < 4.5 ? ' (low, hard to read)' : ' (fine)'),

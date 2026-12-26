@@ -1,0 +1,5 @@
+fastmcp[apps]>=4.2,<5
+prefab-ui==0.22.0
+httpx
+python-dotenv
+pytest

@@ -1,3 +1,11 @@
 API KEY.txt
 *.key
 .env
+
+# Session 4: your own clips, and what Python writes by itself
+elevix-clips/clip_library.json
+elevix-clips/clip_library.tmp
+elevix-clips/watch_cache.json
+__pycache__/
+.pytest_cache/
+.venv/
