@@ -39,7 +39,7 @@ paste it on Elevix's **Settings** page, or put it in a `.env` file as shown in
 | **Session 1** | **The Elevix extension itself**: themes, sound booster, equalizer, video clips and downloads | [Features and how it works](elevix-extension) | [`elevix-extension/`](elevix-extension) | [Watch](https://youtu.be/VZPqegXBUXI) |
 | **Session 2** | **Ask Elevix**: streaming replies, JSON checked against a schema with one retry, and a 28-task test on two Gemini models (both got 27 of 28 right) | [Report and results](elevix-eval) | [`ask-core.js`](elevix-extension/ask-core.js), [`ask.js`](elevix-extension/ask.js) | [Watch](https://youtu.be/eC0BVMHAt_s) |
 | **Session 3** | **Elevix Agent**: an agent loop with 7 custom tools, a side panel that shows every step, and daily sunset schedules | [Report and logs](elevix-agent) | [`agent.js`](elevix-extension/agent.js), [`agent-tools.js`](elevix-extension/agent-tools.js) | [Watch](https://youtu.be/X91UQSUrV_M) |
-| **Session 4** | **Clip Library**: an MCP server with 8 tools (internet, local file, Prefab dashboard), approval before every change, a read-only mode and 17 contract tests | [Report, tools and tests](elevix-clips) | [`clip_server.py`](elevix-clips/clip_server.py), [`dashboard.py`](elevix-clips/dashboard.py), [`mcp-client.js`](elevix-extension/mcp-client.js) | Coming soon |
+| **Session 4** | **Clip Library**: an MCP server with 8 tools (internet, local file, Prefab dashboard), approval before every change, a read-only mode and 18 contract tests | [Report, tools and tests](elevix-clips) | [`clip_server.py`](elevix-clips/clip_server.py), [`dashboard.py`](elevix-clips/dashboard.py), [`mcp-client.js`](elevix-extension/mcp-client.js) | Coming soon |
 
 ## What's in this repository
 

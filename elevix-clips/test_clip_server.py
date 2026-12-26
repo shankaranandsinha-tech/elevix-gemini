@@ -174,3 +174,12 @@ def test_key_never_appears_in_an_error(monkeypatch):
     monkeypatch.setattr(httpx, "post", lambda url, **kw: httpx.Response(400, text=f"API key not valid: {secret}", request=httpx.Request("POST", url)))
     result = call("watch_clip", video=VIDEO, start="0:10", end="0:20")
     assert result.is_error and ".env" in text(result) and secret not in text(result)
+
+
+# 7. The player in the dashboard gets exactly the saved part of the video.
+def test_player_is_limited_to_the_clip():
+    call("save_clip", **CLIP)
+    with TestClient(server.mcp.http_app(stateless_http=True, json_response=True), base_url="http://127.0.0.1:8765") as client:
+        page = client.get("/player?id=C-101")
+        assert page.status_code == 200 and '{"video": "aqz-KE-bpKQ", "start": 30, "end": 55, "auto": false}' in page.text
+        assert client.get("/player?id=C-999").status_code == 404

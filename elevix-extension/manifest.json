@@ -2,15 +2,12 @@
   "manifest_version": 3,
   "name": "Elevix",
   "short_name": "Elevix",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Elevate every page: Dark, Extra Dark & Warm mode, a 200% volume booster, a 10-band equalizer, instant video clips and video / live-stream downloads.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "tabCapture", "offscreen", "activeTab", "scripting", "notifications", "downloads", "sidePanel", "alarms"],
   "host_permissions": ["<all_urls>"],
   "options_page": "options.html",
-  "side_panel": {
-    "default_path": "sidepanel.html"
-  },
   "background": {
     "service_worker": "background.js"
   },

@@ -38,6 +38,8 @@ Gemini really watches that part of the YouTube video, I approve what gets saved,
 | [A helpful error](logs/3-unknown-clip-error.md) | Deleting a clip that does not exist: the agent follows the error message and lists the real clips |
 | [Read-only](logs/4-read-only-refused.md) | I approve a change, but the server refuses it, because the caller may only read |
 
+The side panel belongs to the tab where it was opened: other tabs do not show it, and its results are cleared when that tab moves to another page.
+
 ## How it works
 
 ```mermaid
@@ -75,7 +77,7 @@ The agent does not know the clip tools in advance: it asks the server with `tool
 
 ## Contract tests
 
-17 tests, with no LLM and no internet, in [`test_clip_server.py`](test_clip_server.py). They check the tool names, the four file operations, every permission (also with real tokens over HTTP), the error messages, the dashboard, and that the key never leaks.
+18 tests, with no LLM and no internet, in [`test_clip_server.py`](test_clip_server.py). They check the tool names, the four file operations, every permission (also with real tokens over HTTP), the error messages, the dashboard and its player, and that the key never leaks.
 
 ```powershell
 uv run --no-project --python 3.13 --with-requirements requirements.txt python -m pytest -v test_clip_server.py
@@ -102,6 +104,7 @@ uv run --no-project --python 3.13 --with-requirements requirements.txt python -m
 | [`clip_store.py`](clip_store.py) | Create, read, update and delete in the local file |
 | [`youtube.py`](youtube.py) | YouTube details, and Gemini watching a clip |
 | [`dashboard.py`](dashboard.py) | The Prefab dashboard |
+| [`player.py`](player.py) | The player on each card: it plays only the saved part of the video |
 | [`test_clip_server.py`](test_clip_server.py) | The contract tests |
 
 No API key is stored in this repository.

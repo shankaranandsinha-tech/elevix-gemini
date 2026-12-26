@@ -39,6 +39,31 @@
     }
   }
 
+  // This panel belongs to one tab (ask.js). It shows which page that is, and when the tab moves to another
+  // page or video, the steps and answer of the old page go away.
+  const tabId = Number(new URLSearchParams(location.search).get('tab'));
+  let page = null, pageOfRun = null;
+  function pageKey(url) { // the same page with another #part or ?t= is still the same page
+    try { const u = new URL(url); return u.origin + u.pathname + (u.searchParams.get('v') || ''); } catch (e) { return ''; }
+  }
+  function showPage(tab) {
+    page = pageKey(tab.url);
+    $('#page').hidden = false;
+    $('#page').textContent = `Page: ${tab.title || tab.url}`;
+    clearOldPage();
+  }
+  function clearOldPage() {
+    if (running || pageOfRun === null || pageOfRun === page) return;
+    pageOfRun = null;
+    $('#steps').textContent = '';
+    $('#q').value = '';
+    $('#summary').textContent = lastLog ? 'New page. Save log still saves your last run.' : 'New page.';
+  }
+  if (tabId) {
+    chrome.tabs.get(tabId).then(showPage, () => {});
+    chrome.tabs.onUpdated.addListener((id, change, tab) => { if (id === tabId && (change.url || change.title)) showPage(tab); });
+  }
+
   // Is the clip server running? Asked when the panel opens, and every few seconds while nothing runs.
   async function showServer() {
     if (running) return;
@@ -155,6 +180,7 @@
   async function run(query) {
     if (running || !query.trim()) return;
     running = new AbortController();
+    pageOfRun = page;
     $('#run').disabled = true;
     $('#stop').disabled = false;
     $('#save').disabled = true;

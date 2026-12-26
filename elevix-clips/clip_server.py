@@ -21,6 +21,7 @@ from starlette.responses import HTMLResponse, JSONResponse
 import clip_store
 import youtube
 from dashboard import build_dashboard, library_data
+from player import player_page
 
 logging.basicConfig(level=logging.WARNING)  # logs go to stderr: over stdio, stdout belongs to the protocol
 
@@ -216,6 +217,15 @@ async def library_page(request: Request) -> HTMLResponse:
         return HTMLResponse(build_dashboard(library_data(q), q).html(renderer_mode="bundled"))
     except clip_store.LibraryBroken:
         return HTMLResponse("<h1>clip_library.json is damaged</h1><p>Repair it, or rename it to start a new library.</p>", status_code=500)
+
+
+@mcp.custom_route("/player", methods=["GET"])
+async def clip_player(request: Request) -> HTMLResponse:
+    """The player inside the dashboard: it plays only the saved part of the video."""
+    try:
+        return HTMLResponse(player_page(clip_store.read(request.query_params.get("id", "")), request.query_params.get("auto") == "1"))
+    except (clip_store.NotFound, clip_store.LibraryBroken):
+        return HTMLResponse("<body style='background:#12121f;color:#eef0fa;font-family:system-ui'>This clip is no longer in the library.", status_code=404)
 
 
 @mcp.custom_route("/api/library", methods=["GET"])

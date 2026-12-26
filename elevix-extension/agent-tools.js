@@ -5,8 +5,10 @@
   const ok = (obj) => JSON.stringify(obj);
   const fail = (message) => JSON.stringify({ error: message });
 
+  // The agent works on the tab that its side panel belongs to, even while the user looks at another tab
+  const ownTab = root.location ? Number(new URLSearchParams(root.location.search).get('tab')) : 0;
   async function activeTab() {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const [tab] = ownTab ? [await chrome.tabs.get(ownTab).catch(() => null)] : await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab) throw new Error('There is no open tab in this window.');
     if (!/^(https?|file):/.test(tab.url || '')) {
       throw new Error(`The open tab (${(tab.url || 'a browser page').slice(0, 60)}) is a browser page. Chrome doesn't let extensions read or theme it. Ask the user to open a normal website.`);

@@ -3,7 +3,7 @@
 # that the agent has just saved redraws the cards, the numbers and the charts together.
 from collections import Counter
 
-from prefab_ui.actions import Fetch, OpenLink, SetInterval, SetState, ShowToast
+from prefab_ui.actions import Fetch, OpenLink, SetInterval, SetState
 from prefab_ui.app import PrefabApp
 from prefab_ui.components import (
     H2, H3, Badge, Button, Card, CardContent, Column, DataTable, DataTableColumn, Div, Else, Embed, ForEach, Grid,
@@ -31,9 +31,13 @@ ELEVIX = Theme(
       .clip-card:hover { transform: translateY(-3px); border-color: rgba(139,92,246,.75); }
       .clip-thumb { position: relative; } .clip-thumb img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
       .clip-time { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.8); border-radius: 6px; padding: 1px 7px; }
+      .clip-player { display: block; aspect-ratio: 16/10.6; }
       .two-lines { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     """,
 )
+
+
+PLAYER = {"width": "100%", "sandbox": "allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox", "allow": "autoplay; fullscreen; encrypted-media; picture-in-picture"}
 
 
 def clock(seconds: int) -> str:
@@ -51,7 +55,7 @@ def _card(c: dict) -> dict:
         "saved": c["saved_at"][:10], "tag_text": ", ".join(c["tags"]),
         "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
         "watch": f"https://www.youtube.com/watch?v={vid}&t={a}s",
-        "embed": f"https://www.youtube-nocookie.com/embed/{vid}?start={a}&end={b}&rel=0",
+        "embed": f"/player?id={c['id']}",  # plays only this part of the video (player.py)
     }
 
 
@@ -80,7 +84,7 @@ def _load(q, tag) -> Fetch:
 
 def build_dashboard(data: dict, query: str = "") -> PrefabApp:
     q, tag = Rx("q"), Rx("tag")
-    state = {"lib": data, "q": query, "tag": "", "now": data["clips"][0] if data["clips"] else None}
+    state = {"lib": data, "q": query, "tag": "", "now": data["clips"][0] if data["clips"] else None, "playing": ""}
     # every 4 seconds: a clip that the agent saves appears by itself
     refresh = SetInterval(4000, on_tick=_load(q, tag))
 
@@ -112,7 +116,7 @@ def build_dashboard(data: dict, query: str = "") -> PrefabApp:
                     with GridItem(col_span=2):
                         with Card(css_class="clip-card"):
                             with If("now"):
-                                Embed(url="{{ now.embed }}", width="100%", height="400px", sandbox="allow-scripts allow-same-origin allow-presentation allow-popups", allow="fullscreen; encrypted-media; picture-in-picture")
+                                Embed(url="{{ now.embed }}", height="440px", **PLAYER)
                                 with Column(gap=2, css_class="p-4"):
                                     with Row(gap=2, align="center", justify="between"):
                                         H3("{{ now.title }}")
@@ -140,9 +144,12 @@ def build_dashboard(data: dict, query: str = "") -> PrefabApp:
                         with Grid(min_column_width="250px", gap=4, css_class="pt-4"):
                             with ForEach("lib.clips") as c:
                                 with Card(css_class="clip-card"):
-                                    with Div(css_class="clip-thumb"):
-                                        Image(src=c.thumb, alt=c.video_title)
-                                        Small(c.when, css_class="clip-time")
+                                    with If(f"playing == {c.id.key}"):
+                                        Embed(url=f"{c.embed}&auto=1", height="auto", css_class="clip-player", **PLAYER)
+                                    with Else():
+                                        with Div(css_class="clip-thumb"):
+                                            Image(src=c.thumb, alt=c.video_title)
+                                            Small(c.when, css_class="clip-time")
                                     with Column(gap=2, css_class="p-4"):
                                         Text(c.title, css_class="font-semibold two-lines")
                                         Muted(c.description, css_class="two-lines")
@@ -150,7 +157,11 @@ def build_dashboard(data: dict, query: str = "") -> PrefabApp:
                                             with ForEach(c.tags) as word:
                                                 Badge(word, variant="secondary")
                                         with Row(gap=2, align="center", justify="between"):
-                                            Button("Play", size="sm", icon="play", on_click=[SetState("now", c), ShowToast(f"Playing {c.title}", variant="info", duration=1800)])
+                                            # plays right here, on the card
+                                            with If(f"playing == {c.id.key}"):
+                                                Button("Close", size="sm", icon="x", variant="outline", on_click=SetState("playing", ""))
+                                            with Else():
+                                                Button("Play", size="sm", icon="play", on_click=[SetState("now", c), SetState("playing", c.id)])
                                             Small(c.id, css_class="text-muted-foreground")
                     with Tab("Insights", value="insights"):
                         with Card(css_class="mt-4"):
