@@ -27,6 +27,10 @@ PAGE = """<!DOCTYPE html>
   const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const note = (text) => { $('note').textContent = text; $('note').hidden = false; };
   const others = new BroadcastChannel('elevix-player'); // only one clip plays at a time
+  // When the agent saves a clip, the dashboard redraws its cards. The clip that was playing then goes on from where it was.
+  const PLACE = CLIP.video + CLIP.start + '-' + CLIP.end;
+  let resume = 0;
+  try { const p = JSON.parse(sessionStorage.getItem('place')); if (CLIP.auto && p.clip === PLACE && Date.now() - p.at < 3000) resume = Math.floor(p.t); } catch (e) { /* nothing was playing */ }
   let player, ready = false, dragging = false;
 
   function show(t) { if (!dragging) $('seek').value = t; $('time').textContent = clock(t) + ' / ' + clock(length); }
@@ -36,7 +40,7 @@ PAGE = """<!DOCTYPE html>
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player('yt', {
       host: 'https://www.youtube-nocookie.com', videoId: CLIP.video, width: '100%', height: '100%',
-      playerVars: { start: CLIP.start, end: CLIP.end, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, autoplay: CLIP.auto ? 1 : 0, origin: location.origin },
+      playerVars: { start: CLIP.start + resume, end: CLIP.end, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, autoplay: CLIP.auto ? 1 : 0, origin: location.origin },
       events: {
         onReady: () => { ready = true; if (CLIP.auto) player.playVideo(); },
         onStateChange: (e) => { $('play').textContent = e.data === 1 ? '⏸' : '▶'; if (e.data === 1) others.postMessage('playing'); },
@@ -48,7 +52,10 @@ PAGE = """<!DOCTYPE html>
   setInterval(() => {
     if (!playing() || dragging) return;
     const t = player.getCurrentTime() - CLIP.start;
-    if (t >= length - 0.1) { player.pauseVideo(); go(0); } else if (t < -1.5) go(0); else show(Math.max(0, t));
+    if (t >= length - 0.1) { player.pauseVideo(); go(0); sessionStorage.removeItem('place'); } else if (t < -1.5) go(0); else {
+      show(Math.max(0, t));
+      if (CLIP.auto) sessionStorage.setItem('place', JSON.stringify({ clip: PLACE, t: Math.max(0, t), at: Date.now() }));
+    }
   }, 100);
 
   $('play').onclick = () => {
@@ -64,7 +71,7 @@ PAGE = """<!DOCTYPE html>
   $('mute').onclick = () => { if (!ready) return; const off = !player.isMuted(); off ? player.mute() : player.unMute(); $('mute').textContent = off ? '🔇' : '🔊'; };
   $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
   others.onmessage = () => { if (playing()) player.pauseVideo(); };
-  show(0);
+  show(resume);
 </script>
 <script src="https://www.youtube.com/iframe_api" onerror="note('Could not reach YouTube. Check your internet connection.')"></script>
 </body></html>"""
