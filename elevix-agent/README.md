@@ -8,6 +8,10 @@ The side panel shows **every step**: Gemini's thought, the tool it calls, and th
 
 **Demo video:** https://youtu.be/X91UQSUrV_M
 
+**Agent code:** [`elevix-extension/`](../elevix-extension), mainly [`agent.js`](../elevix-extension/agent.js) (the agent loop) and [`agent-tools.js`](../elevix-extension/agent-tools.js) (the 7 tools)
+
+**LLM logs:** [`logs/`](logs)
+
 ## How the agent loop works
 
 It follows the same plan as the lecture's `code5.py`, written in JavaScript because it runs inside Chrome:
