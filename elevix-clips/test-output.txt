@@ -23,4 +23,4 @@ test_clip_server.py::test_dashboard_shows_the_saved_clips PASSED         [ 88%]
 test_clip_server.py::test_key_never_appears_in_an_error PASSED           [ 94%]
 test_clip_server.py::test_player_is_limited_to_the_clip PASSED           [100%]
 
-============================= 18 passed in 3.03s ==============================
+============================= 18 passed in 2.58s ==============================

@@ -21,7 +21,7 @@ Gemini really watches that part of the YouTube video, I approve what gets saved,
 | Local file | `find_clips`, `get_clip` | **Read**: search the clips, or read one in full | No |
 | Local file | `update_clip` | **Update**: changes a title, description or tags | **Yes** |
 | Local file | `delete_clip` | **Delete**: removes a clip | **Yes** |
-| Prefab UI | `show_clip_library` | Opens the dashboard: player, live search, tag filters, gallery, charts and table | No |
+| Prefab UI | `show_clip_library` | Opens the dashboard: clip preview, live search, tag filters, gallery, charts and table | No |
 
 ## One prompt that needs all three kinds
 
@@ -104,7 +104,7 @@ uv run --no-project --python 3.13 --with-requirements requirements.txt python -m
 | [`clip_store.py`](clip_store.py) | Create, read, update and delete in the local file |
 | [`youtube.py`](youtube.py) | YouTube details, and Gemini watching a clip |
 | [`dashboard.py`](dashboard.py) | The Prefab dashboard |
-| [`player.py`](player.py) | The player on each card: it plays only the saved part of the video |
+| [`player.py`](player.py) | The preview window: it looks like the preview in Elevix's clip editor and plays only the saved part |
 | [`test_clip_server.py`](test_clip_server.py) | The contract tests |
 
 No API key is stored in this repository.
