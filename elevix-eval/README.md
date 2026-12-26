@@ -1,9 +1,9 @@
-# Ask Elevix (Assignment 2): streaming, schema-validated JSON, two-model baseline
+# Ask Elevix (Session 2): streaming, schema-validated JSON, two-model baseline
 
 [← Back to the Elevix main page](../README.md)
 
 [Elevix](../README.md) is a Chrome extension (themes, volume boost, equalizer, clips and downloads for web pages).
-This assignment adds **Ask Elevix**: you type what you want in plain words, for example
+This session adds **Ask Elevix**: you type what you want in plain words, for example
 *"it's late, make it easy on my eyes and a bit louder"*, and Gemini Flash turns it into Elevix settings:
 theme, volume, equalizer preset, or opening the clip editor or download panel.
 
@@ -13,7 +13,7 @@ theme, volume, equalizer preset, or opening the clip editor or download panel.
 
 ## What was built
 
-| Assignment step | How | Where |
+| Step | How | Where |
 |---|---|---|
 | Connect to Gemini Flash | Gemini REST API (`streamGenerateContent`), key and model set on the extension's Settings page | [`ask-core.js`](../elevix-extension/ask-core.js), [`options.html`](../elevix-extension/options.html) |
 | Streaming | The reply is read from the server-sent event stream and shown word by word while it arrives | [`ask-core.js`](../elevix-extension/ask-core.js), [`ask.js`](../elevix-extension/ask.js) |

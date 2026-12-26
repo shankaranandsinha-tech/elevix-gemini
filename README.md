@@ -4,8 +4,8 @@
 
 **Watch the introduction:** https://youtu.be/VZPqegXBUXI
 
-> **Looking for an assignment?**
-> Session 1 (the extension): **[elevix-extension/](elevix-extension)** · Assignment 2 (Ask Elevix): **[elevix-eval/](elevix-eval)** · Session 3 (Elevix Agent): **[elevix-agent/](elevix-agent)**
+> **Looking for a course session?**
+> Session 1 (the extension): **[elevix-extension/](elevix-extension)** · Session 2 (Ask Elevix): **[elevix-eval/](elevix-eval)** · Session 3 (Elevix Agent): **[elevix-agent/](elevix-agent)**
 
 ## What it can do
 
@@ -31,12 +31,12 @@ Ask Elevix and Elevix Agent also need a free Gemini API key from [aistudio.googl
 paste it on Elevix's **Settings** page, or put it in a `.env` file as shown in
 [`.env.example`](elevix-extension/.env.example). No API key is stored in this repository.
 
-## Course assignments (EAG V4)
+## Course sessions (EAG V4)
 
-| Assignment | What it added to Elevix | Report | Code | Video |
+| Session | What it added to Elevix | Report | Code | Video |
 |---|---|---|---|---|
 | **Session 1** | **The Elevix extension itself**: themes, sound booster, equalizer, video clips and downloads | [Features and how it works](elevix-extension) | [`elevix-extension/`](elevix-extension) | [Watch](https://youtu.be/VZPqegXBUXI) |
-| **Assignment 2** | **Ask Elevix**: streaming replies, JSON checked against a schema with one retry, and a 28-task test on two Gemini models (both got 27 of 28 right) | [Report and results](elevix-eval) | [`ask-core.js`](elevix-extension/ask-core.js), [`ask.js`](elevix-extension/ask.js) | [Watch](https://youtu.be/eC0BVMHAt_s) |
+| **Session 2** | **Ask Elevix**: streaming replies, JSON checked against a schema with one retry, and a 28-task test on two Gemini models (both got 27 of 28 right) | [Report and results](elevix-eval) | [`ask-core.js`](elevix-extension/ask-core.js), [`ask.js`](elevix-extension/ask.js) | [Watch](https://youtu.be/eC0BVMHAt_s) |
 | **Session 3** | **Elevix Agent**: an agent loop with 7 custom tools, a side panel that shows every step, and daily sunset schedules | [Report and logs](elevix-agent) | [`agent.js`](elevix-extension/agent.js), [`agent-tools.js`](elevix-extension/agent-tools.js) | [Watch](https://youtu.be/X91UQSUrV_M) |
 
 ## What's in this repository
@@ -44,5 +44,5 @@ paste it on Elevix's **Settings** page, or put it in a `.env` file as shown in
 | Folder | What it is |
 |---|---|
 | [`elevix-extension/`](elevix-extension) | The Chrome extension: all the code, including Ask Elevix and Elevix Agent |
-| [`elevix-eval/`](elevix-eval) | Assignment 2: the report, the 28 test tasks, the script that runs them, and the results |
+| [`elevix-eval/`](elevix-eval) | Session 2: the report, the 28 test tasks, the script that runs them, and the results |
 | [`elevix-agent/`](elevix-agent) | Session 3: the report and the agent's LLM logs |
