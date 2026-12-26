@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Elevix",
   "short_name": "Elevix",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Elevate every page: Dark, Extra Dark & Warm mode, a 200% volume booster, a 10-band equalizer, instant video clips and video / live-stream downloads.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "tabCapture", "offscreen", "activeTab", "scripting", "notifications", "downloads", "sidePanel", "alarms"],

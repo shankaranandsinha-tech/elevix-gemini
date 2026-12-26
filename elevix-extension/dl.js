@@ -9,6 +9,8 @@
   window.__elevixDL = true;
 
   const isYT = /(^|\.)youtube\.com$/.test(location.hostname);
+  // YouTube Studio: its video slides under the top bar, and the floating button would cover Save there.
+  const isStudio = location.hostname === 'studio.youtube.com';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pad = (n) => String(n).padStart(2, '0');
   const LC = () => (window.ElevixCut && window.ElevixCut.dl ? window.ElevixCut : null);
@@ -300,7 +302,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
   function hideFab() { if (el.fab) el.fab.classList.remove('show'); }
 
   document.addEventListener('mousemove', (e) => {
-    if (!prefs.enabled || ytButtonPresent()) return;
+    if (isStudio || !prefs.enabled || ytButtonPresent()) return;
     const now = performance.now();
     if (now - lastMove < 90) return;
     lastMove = now;

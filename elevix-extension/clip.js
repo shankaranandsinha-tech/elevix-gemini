@@ -13,6 +13,8 @@
   const MAX_CLIP = 1800; // seconds (30 minutes)
   const MIN_CLIP = 0.5;
   const isYT = /(^|\.)youtube\.com$/.test(location.hostname);
+  // YouTube Studio: its video slides under the top bar, and the floating button would cover Save there.
+  const isStudio = location.hostname === 'studio.youtube.com';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // play() only settles once the video actually moves — a stalled stream would wait forever.
@@ -530,7 +532,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
   function hideFab() { if (el.fab) el.fab.classList.remove('show'); }
 
   document.addEventListener('mousemove', (e) => {
-    if (!prefs.enabled || S.open || ytButtonPresent()) return;
+    if (isStudio || !prefs.enabled || S.open || ytButtonPresent()) return;
     const now = performance.now();
     if (now - lastMove < 90) return;
     lastMove = now;
